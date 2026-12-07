@@ -21,6 +21,9 @@
     --aberto: #e4dfd5;
     --falta: #b0412f; --falta-fundo: #fbe9e4;
     --lente: #2c6b66;
+    --relacoes: #1f4f4b; --relacoes-fundo: #e3f0ec;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -34,9 +37,15 @@
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
   .bt { min-height: 44px; min-width: 44px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--linha-forte);
-        background: var(--branco); display: inline-flex; align-items: center; gap: 8px; text-align: left; }
-  .bt:hover { border-color: var(--tinta); }
+        background: var(--branco); display: inline-flex; align-items: center; gap: 8px; text-align: left;
+        transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+  .bt:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .bt:hover { border-color: var(--tinta); }
+  }
+  :focus:not(:focus-visible) { outline: none; }
   .bt:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  h2[tabindex="-1"]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 4px; border-radius: 4px; }
   .bt.texto { border-color: transparent; background: transparent; text-decoration: underline; padding: 10px 8px; }
   .bt[aria-pressed="true"].alterna { background: var(--tinta); border-color: var(--tinta); color: #fff; }
   a.bt { color: var(--tinta); text-decoration: none; }
@@ -49,33 +58,44 @@
   /* casca: celular = topo, mapa, lista; a partir de 760 px = lista | mapa */
   .app { display: grid; height: 100vh; height: 100dvh; grid-template-columns: minmax(0, 1fr);
          grid-template-rows: auto minmax(0, 46%) minmax(0, 1fr); grid-template-areas: "topo" "mapa" "lado"; }
-  .topo { grid-area: topo; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 4px 16px; border-bottom: 1px solid var(--linha); }
-  .caminho { flex: 1 1 100%; order: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; padding: 2px 0 6px; min-width: 0; }
+  .topo { grid-area: topo; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 16px; border-bottom: 1px solid var(--linha); background: var(--papel); }
+  .caminho { flex: 1 1 100%; order: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; padding: 0; min-width: 0; }
   .caminho h1 { font-size: 16px; font-weight: 600; }
   .caminho a { text-decoration: none; padding: 4px 0; }
   .caminho a:hover { text-decoration: underline; }
   .caminho .aqui { font-weight: 600; overflow-wrap: anywhere; }
   .caminho .sep { color: var(--linha-forte); }
-  .topo .bt { justify-content: center; border-radius: 50%; padding: 0; }
-  .topo-acoes { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  .topo .bt.bt-duvidas { border-radius: 8px; padding: 8px 12px; width: auto; white-space: nowrap; font-size: 16px; }
+  .topo .bt { justify-content: center; border-radius: 8px; padding: 8px 12px; width: auto; white-space: nowrap; font-size: 16px; }
+  .topo .bt.bt-ajuda { border-radius: 50%; padding: 0; width: 44px; flex-shrink: 0; }
+  .topo-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; order: 2; }
+  .topo .bt.bt-duvidas { border-radius: 8px; padding: 8px 11px; width: auto; white-space: nowrap; font-size: 16px; }
+  .entradas { display: flex; align-items: center; gap: 4px; padding: 3px; background: var(--painel); border: 1px solid var(--linha-forte); border-radius: 10px; }
+  .entradas .bt { min-height: 44px; border-radius: 7px; border-color: transparent; background: transparent; padding: 8px 13px; }
+  .entradas .bt.bt-relacoes { color: var(--relacoes); background: rgba(227, 240, 236, .75); border-color: rgba(31, 79, 75, .28); font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) {
+    .entradas .bt:hover { border-color: var(--linha-forte); background: var(--branco); }
+    .entradas .bt.bt-relacoes:hover { background: var(--relacoes-fundo); border-color: var(--relacoes); }
+  }
+  .entradas .bt[aria-current="page"] { background: var(--tinta); border-color: var(--tinta); color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(43,42,39,.12); }
+  .entradas .bt.bt-relacoes[aria-current="page"] { background: var(--relacoes); border-color: var(--relacoes); color: #fff; }
 
   .mapa { grid-area: mapa; position: relative; overflow: hidden; min-height: 0; border-bottom: 1px solid var(--linha); }
   .mapa svg#svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   .lado { grid-area: lado; min-height: 0; overflow: auto; padding: 12px 16px 48px; background: var(--painel); }
   @media (min-width: 760px) {
     .app { grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "topo topo" "lado mapa"; }
-    .topo { flex-wrap: nowrap; padding: 4px 20px; }
+    .topo { flex-wrap: nowrap; padding: 6px 20px; }
     .caminho { flex: 1 1 auto; order: 0; padding: 0; }
     .caminho h1 { font-size: 18px; }
+    .topo-acoes { flex-wrap: nowrap; margin-left: auto; order: 1; }
     .mapa { border-bottom: 0; }
     .lado { border-right: 1px solid var(--linha); padding: 16px 20px 64px; }
   }
 
   /* mapa: manchas dos eixos, galhos, círculos, pastas, ligações */
-  .mancha { mix-blend-mode: multiply; cursor: pointer; transition: opacity .4s; }
-  .mancha-borda { fill: none; stroke-width: 1.2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; pointer-events: none; transition: opacity .4s; }
-  .galho { stroke: var(--linha-forte); stroke-opacity: .65; stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; transition: opacity .4s; }
+  .mancha { mix-blend-mode: multiply; cursor: pointer; transition: opacity 220ms var(--ease-out); }
+  .mancha-borda { fill: none; stroke-width: 1.2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; pointer-events: none; transition: opacity 220ms var(--ease-out); }
+  .galho { stroke: var(--linha-forte); stroke-opacity: .65; stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; transition: opacity 220ms var(--ease-out); }
   .apagado { opacity: .13; }
   .mancha.apagado { opacity: .3; } .mancha-borda.apagado { opacity: .25; }
   .ninho { fill: var(--papel); fill-opacity: .93; stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
@@ -100,7 +120,7 @@
   .item { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 44px; padding: 8px 8px; border-radius: 8px;
           border: 1px solid transparent; text-decoration: none; }
   .item:hover, .item.aceso { background: var(--branco); border-color: var(--linha-forte); }
-  .item b { font-weight: 500; display: block; overflow-wrap: anywhere; }
+  .item b { font-weight: 500; display: block; overflow-wrap: break-word; word-break: normal; }
   .item .sec { display: block; }
   .aviso-edicao { flex-basis: 100%; margin: 0; color: var(--tinta); }
   .edicao { border: 1px dashed var(--linha-forte); border-radius: 10px; padding: 4px 14px 14px; margin: 12px 0; background: var(--painel); }
@@ -156,7 +176,7 @@
 
 
   [hidden] { display: none !important; }
-  .bola, .sat { stroke-width: 1.4; vector-effect: non-scaling-stroke; cursor: pointer; transition: opacity .4s; }
+  .bola, .sat { stroke-width: 1.4; vector-effect: non-scaling-stroke; cursor: pointer; transition: opacity 220ms var(--ease-out); }
   .bola.vazio, .sat.vazio { fill: var(--papel) !important; stroke-dasharray: 3 2.5; }
   .bola.aceso, .sat.aceso, .bola.sel { stroke: var(--tinta) !important; stroke-width: 3; }
   .anel { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -169,43 +189,46 @@
   .caminho .sep { color: var(--tinta-2); }
   dialog { border: 1px solid var(--linha-forte); border-radius: 12px; padding: 20px; max-width: min(92vw, 480px); background: var(--painel); color: var(--tinta); }
   dialog::backdrop { background: rgba(43,42,39,.35); }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
   /* ponte Passo D1: busca leve, cartões v2, dúvidas e feedback local */
   .campo textarea { min-height: 92px; padding: 8px 12px; border: 1px solid var(--linha-forte); border-radius: 8px; background: var(--branco); width: 100%; font: inherit; color: inherit; resize: vertical; }
   .campo textarea:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
   .ponte-sugestoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
-  .ponte-sugestao { min-height: 44px; padding: 8px 12px; background: var(--papel); border-color: var(--linha-forte); font-size: 16px; }
+  .ponte-sugestao { min-height: 44px; padding: 8px 12px; background: var(--papel); border-color: var(--linha-forte); font-size: 14px; }
   .ponte-grupo { margin: 8px 0 12px; }
   .ponte-grupo-titulo { font-size: 16px; font-weight: 600; margin: 8px 0 6px; color: var(--tinta); }
   .ponte-materiais { display: grid; gap: 6px; }
   .ponte-item-material { width: 100%; flex-direction: column; align-items: flex-start; gap: 2px; }
   .ponte-item-material b { font-weight: 500; display: block; overflow-wrap: anywhere; }
   .ponte-item-material .sec { display: block; }
-  .ponte-vazio { background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; padding: 12px 14px; }
+  .ponte-vazio { background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; justify-items: start; }
   .ponte-item-resumo { background: var(--site-fundo); border: 1px solid var(--site); border-radius: 10px; padding: 12px 14px; margin: 10px 0 12px; }
   .ponte-item-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .ponte-cartao, .ponte-cabecalho-secao { background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; padding: 14px 16px; margin: 10px 0 14px; }
+  .ponte-cartao, .ponte-cabecalho-secao { background: var(--branco); border: 1px solid var(--linha); border-radius: 12px; padding: 16px; margin: 12px 0 16px; box-shadow: 0 1px 3px rgba(43,42,39,.05); }
   .ponte-cabecalho-secao { background: var(--papel); border-left: 4px solid var(--tinta); }
-  .ponte-cabecalho-compacto { padding: 10px 14px; margin: 10px 0; }
+  .ponte-cabecalho-compacto { padding: 12px 14px; margin: 10px 0; }
   .ponte-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .ponte-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 16px; font-weight: 500; background: var(--grupo-fundo); color: var(--tinta); border: 1px solid var(--linha-forte); }
-  .ponte-badge-forte { background: var(--site-fundo); border-color: var(--site); color: var(--site-texto); }
-  .ponte-badge-transversal { background: var(--papel); border-color: var(--linha-forte); color: var(--tinta); }
+  .ponte-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 500; line-height: 1.25; background: var(--grupo-fundo); color: var(--tinta); border: 1px solid var(--linha-forte); }
+  .ponte-badge-evidencia { background: var(--site-fundo); border-color: rgba(44,107,102,.45); color: var(--relacoes); }
+  .ponte-badge-apoio { background: var(--papel); border-color: var(--linha-forte); color: var(--tinta); }
   .ponte-badge-cab { background: var(--branco); border-color: var(--tinta); color: var(--tinta); }
   .ponte-badge-rev { background: var(--falta-fundo); border-color: var(--falta); color: var(--tinta); }
   .ponte-badge-ok { background: var(--site-fundo); border-color: var(--site); color: var(--site-texto); }
   .duvida-prio-agora { background: var(--falta-fundo); border-color: var(--falta); color: var(--tinta); }
   .duvida-prio-depois { background: var(--papel); border-color: var(--linha-forte); color: var(--tinta); }
-  .ponte-cartao-titulo { margin: 0 0 6px; font-size: 18px; }
-  .ponte-resumo { margin: 0 0 10px; }
-  .ponte-meta-bloco { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--linha); }
-  .ponte-meta-bloco p { margin: 0; }
-  .ponte-conexoes { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--linha); }
-  .ponte-conexoes-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
-  .ponte-conexao { background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
-  .ponte-conexao-frase { margin: 0; }
-  .ponte-conexao-ir { justify-self: start; }
+  .ponte-cartao-titulo { margin: 0 0 6px; font-size: 18px; line-height: 1.3; }
+  .ponte-resumo { margin: 0 0 12px; line-height: 1.5; }
+  .ponte-meta-bloco { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--linha); font-size: 15px; }
+  .ponte-meta-bloco p { margin: 0; line-height: 1.45; }
+  .ponte-conexoes { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linha); }
+  .ponte-conexoes-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+  .ponte-conexao { background: var(--painel); border: 1px solid var(--linha); border-left: 3px solid var(--linha-forte); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+  .ponte-conexao[data-camada-conexao="forte"] { border-left-color: var(--site); }
+  .ponte-conexao-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .ponte-conexao-frase { margin: 0; font-size: 15px; line-height: 1.45; color: var(--tinta); }
+  .ponte-conexao-ir { justify-self: start; font-weight: 500; }
+  .ponte-conexao-ir .amostra-cor { width: 12px; height: 12px; margin: 0; }
   .ponte-abas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
   .ponte-abas .bt.ativo { background: var(--tinta); color: #fff; border-color: var(--tinta); }
   .ponte-triagem { background: var(--branco); border: 1px solid var(--linha-forte); border-radius: 10px; padding: 12px 14px; margin: 8px 0 14px; }
@@ -230,38 +253,130 @@
   .duvida-respostas { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }
   .duvidas-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linha); }
 
-/* T2/B4: notas e detalhe de pastas. */
-.nota { margin: 10px 0; }
-.nota label { display:block; font-size:14px; }
-.nota textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; font:inherit; padding:8px; }
-.nota-leitura p { white-space:pre-wrap; overflow-wrap:anywhere; }
-.pasta-assunto { border-bottom:1px solid #d2cfc8; padding:8px 0; }
-.pasta-assunto .item { min-width:0; overflow-wrap:anywhere; }
+/* T2/B4 + UI-UX-V2: pastas do assunto, etiquetas cartográficas e painel de relações. */
+.nota { margin: 10px 0 0; }
+.nota label { display:block; font-size:14px; color: var(--tinta-2); }
+.nota textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; font:inherit; padding:8px 10px; border:1px solid var(--linha-forte); border-radius:8px; background:var(--branco); margin-top:4px; }
+.nota textarea:focus-visible { outline:2px solid var(--tinta); outline-offset:2px; }
+.nota .bt { margin-top:8px; }
+.nota-leitura p { white-space:pre-wrap; overflow-wrap:break-word; }
+
+.pastas-assunto { display: grid; gap: 10px; margin: 16px 0; }
+.pastas-assunto > h3 { margin-bottom: 2px; }
+.pasta-assunto { background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.pasta-assunto .item.pasta-item { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; width: 100%; padding: 6px 8px; margin: -4px -4px 0; border-radius: 8px; }
+.pasta-assunto .item.pasta-item .amostra-cor { width: 12px; height: 12px; margin-top: 6px; }
+.pasta-texto { display: grid; gap: 2px; min-width: 0; }
+.pasta-texto b { font-weight: 600; line-height: 1.35; overflow-wrap: break-word; word-break: normal; }
+.pasta-texto .sec { line-height: 1.4; overflow-wrap: break-word; word-break: normal; }
+.pasta-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 4px; }
+.pasta-acoes .link-pasta { font-size: 14px; padding: 8px 12px; }
+.pasta-acoes > p.sec { margin: 0; }
+
 .pasta-bola { cursor:pointer; stroke-width:1.5; }
 .pasta-bola.aceso { stroke:#151515; stroke-width:4; }
 .linha-vizinho { stroke:#736559; stroke-width:1.5; stroke-dasharray:4 3; pointer-events:none; }
 .etiquetas-borda { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-.etiqueta-vizinho { position:absolute; pointer-events:auto; max-width:145px; font-size:12px; padding:7px; background:#f3f1ec; border:1px solid #736559; border-radius:5px; transform:translate(-50%,-50%); overflow-wrap:anywhere; }
-@media(max-width:759px) { #caminho h1:has(~ a[aria-current]) { display:none; } .topo-acoes { gap:2px; } #sair { padding:5px; } }
-
-.etiqueta-vizinho { width:140px; box-sizing:border-box; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:17px; max-height:50px; }
+.etiqueta-vizinho {
+  position: absolute; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
+  width: max-content; min-height: 44px; max-width: 184px; padding: 6px 12px 6px 10px;
+  background: rgba(251, 250, 247, .96); color: var(--tinta); text-decoration: none;
+  border: 1px solid var(--linha-forte); border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(43, 42, 39, .10);
+  font-size: 14px; font-weight: 500; line-height: 1.25;
+  transform: translate(-50%, -50%);
+  transition: transform 150ms var(--ease-out), border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.etiquetas-borda.estreito .etiqueta-vizinho {
+  max-width: 172px; padding: 6px 11px 6px 9px; gap: 7px; font-size: 13px; line-height: 1.2;
+}
+.etiqueta-vizinho:active { transform: translate(-50%, -50%) scale(0.97); }
+.etiqueta-vizinho:focus-visible, .etiqueta-vizinho.aceso {
+  z-index: 8; border-color: var(--tinta); background: var(--branco); box-shadow: 0 4px 14px rgba(43, 42, 39, .16);
+}
+@media (hover: hover) and (pointer: fine) {
+  .etiqueta-vizinho:hover {
+    z-index: 8; border-color: var(--tinta); background: var(--branco); box-shadow: 0 4px 14px rgba(43, 42, 39, .16);
+  }
+}
+.etiqueta-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--tinta); flex-shrink: 0; }
+.etiqueta-curto { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.etiquetas-borda.estreito .etiqueta-curto {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  white-space: normal; overflow-wrap: break-word;
+}
+.etiqueta-completo {
+  position: absolute; left: 50%; bottom: calc(100% + 6px);
+  transform: translateX(-50%) scale(0.95);
+  width: max-content; max-width: min(260px, 78vw);
+  padding: 6px 10px; border-radius: 8px;
+  background: var(--tinta); color: #fff; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: normal;
+  box-shadow: 0 4px 12px rgba(43, 42, 39, .24);
+  opacity: 0; pointer-events: none;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.etiqueta-vizinho[data-borda-x="esq"] .etiqueta-completo { left: 0; transform: translateX(0) scale(0.95); }
+.etiqueta-vizinho[data-borda-x="dir"] .etiqueta-completo { left: auto; right: 0; transform: translateX(0) scale(0.95); }
+.etiqueta-vizinho[data-borda-y="cima"] .etiqueta-completo { bottom: auto; top: calc(100% + 6px); }
+.etiqueta-vizinho:focus-visible .etiqueta-completo { opacity: 1; transform: translateX(-50%) scale(1); }
+@media (hover: hover) and (pointer: fine) {
+  .etiqueta-vizinho:hover .etiqueta-completo { opacity: 1; transform: translateX(-50%) scale(1); }
+  .etiqueta-vizinho[data-borda-x="esq"]:hover .etiqueta-completo,
+  .etiqueta-vizinho[data-borda-x="dir"]:hover .etiqueta-completo { transform: translateX(0) scale(1); }
+}
+.etiqueta-vizinho[data-borda-x="esq"]:focus-visible .etiqueta-completo,
+.etiqueta-vizinho[data-borda-x="dir"]:focus-visible .etiqueta-completo { transform: translateX(0) scale(1); }
+@media(max-width:759px) { #caminho h1:has(~ a[aria-current]) { display:none; } }
 @media(max-width:759px) { #caminho h1:has(~ a[aria-current]) + .sep { display:none; } }
 
-.etiqueta-vizinho { display:block; white-space:nowrap; text-overflow:ellipsis; height:33px; max-height:none; }
-
-/* T3/B5: controles no painel e ligações sobre o mapa inteiro. */
-.entradas { display:flex; gap:4px; }
-.seletores-relacoes { display:grid; gap:12px; margin-bottom:16px; }
-.seletores-relacoes label { display:grid; gap:5px; min-width:0; }
-.seletores-relacoes select { width:100%; min-width:0; max-width:100%; min-height:44px; font:inherit; }
+/* T3/B5 + UI-UX-V2: painel/dashboard de relações e ligações sobre o mapa inteiro. */
+.rel-intro { margin: 4px 0 14px; line-height: 1.45; }
+.rel-painel-metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.rel-metrica { background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.rel-metrica-valor { font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--tinta); }
+.rel-metrica-rotulo { font-size: 14px; color: var(--tinta-2); line-height: 1.3; }
+.rel-lente-ativa { background: var(--relacoes-fundo); border: 1px solid rgba(31,79,75,.35); border-left: 4px solid var(--relacoes); border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; display: grid; gap: 8px; }
+.rel-lente-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.rel-lente-tipo { font-size: 14px; font-weight: 600; color: var(--relacoes); }
+.rel-lente-valor { margin: 0; font-size: 17px; font-weight: 600; color: var(--tinta); overflow-wrap: break-word; }
+.rel-contagem { margin: 0; font-size: 15px; font-weight: 500; color: var(--tinta); }
+.rel-eixos-resumo { display: flex; flex-wrap: wrap; gap: 6px; }
+.rel-eixo-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--branco); border: 1px solid var(--linha); font-size: 14px; color: var(--tinta); }
+.rel-eixo-chip .amostra-cor { width: 10px; height: 10px; margin: 0; }
+.rel-limpar { justify-self: start; }
+.seletores-relacoes { display: grid; gap: 10px; margin-bottom: 16px; }
+.lente-card { background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; transition: border-color 160ms ease, background-color 160ms ease; }
+.lente-card.ativa { border-color: var(--relacoes); background: rgba(227, 240, 236, .36); box-shadow: inset 0 0 0 1px rgba(31, 79, 75, .25); }
+.lente-card-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lente-card-titulo { font-size: 15px; font-weight: 600; color: var(--tinta); }
+.lente-card-meta { font-size: 14px; color: var(--tinta-2); }
+.seletores-relacoes select { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--linha-forte); border-radius: 8px; background: var(--painel); font: inherit; color: var(--tinta); }
+.lente-card.ativa select { border-color: var(--relacoes); background: var(--branco); }
+.rel-geral-card { background: var(--branco); border: 1px solid var(--linha); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+.rel-geral-card p { margin: 0; }
 .linha-relacao { stroke:#746e60; stroke-width:1.2; vector-effect:non-scaling-stroke; opacity:.65; pointer-events:none; }
 .bola.destaque-relacao { stroke-width:2.5; }
-@media(max-width:759px) { .topo { flex-wrap:wrap; } .topo-acoes { flex-wrap:wrap; } .entradas .bt { padding:8px; } }
+@media(max-width:759px) { .topo { flex-wrap:wrap; } .topo-acoes { flex-wrap:wrap; gap: 6px; } .entradas .bt { padding: 8px 11px; } #sair { padding: 8px 12px; } }
 
 .sugestao-nota { margin:10px 0; }
-.sugestao-nota label { display:block; font-size:14px; }
-.sugestao-nota textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; font:inherit; padding:8px; }
-.sugestoes-nota li { white-space:pre-wrap; overflow-wrap:anywhere; }
+.sugestao-nota label { display:block; font-size:14px; color: var(--tinta-2); }
+.sugestao-nota textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; font:inherit; padding:8px 10px; border:1px solid var(--linha-forte); border-radius:8px; background:var(--branco); margin-top:4px; }
+.sugestao-nota textarea:focus-visible { outline:2px solid var(--tinta); outline-offset:2px; }
+.sugestao-acoes { margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.sugestao-retorno { margin:8px 0 0; padding:8px 10px; border-radius:8px; font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
+.sugestao-retorno.ok { background:var(--site-fundo); border:1px solid var(--site); color:var(--site-texto); }
+.sugestao-retorno.erro { background:var(--fora-fundo); border:1px solid var(--fora); color:var(--fora); }
+.sugestoes-lista { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+.sugestao-item { background:var(--branco); border:1px solid var(--linha); border-radius:8px; padding:10px 12px; }
+.sugestao-texto { margin:0 0 6px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.sugestao-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+.sugestao-selo { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:500; border:1px solid var(--linha-forte); }
+.sugestao-st-pend { background:var(--papel); color:var(--tinta-2); }
+.sugestao-st-ok { background:var(--site-fundo); border-color:var(--site); color:var(--site-texto); }
+.sugestoes-recebidas { margin-top:10px; padding-top:8px; border-top:1px solid var(--linha); }
+.duvidas-filtros { margin:0 0 12px; }
+.duvidas-filtros .bt { font-size:14px; padding:8px 12px; }
+#legenda code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--papel); border: 1px solid var(--linha); border-radius: 4px; padding: 1px 5px; }
 </style>
 </head>
 <body>
@@ -273,7 +388,7 @@
   <header class="topo">
     <nav class="caminho" id="caminho" aria-label="Onde você está"></nav>
     <div class="topo-acoes">
-      <nav class="entradas" aria-label="Navegação principal"><a class="bt" href="#">Mapa</a><a class="bt" href="#relacoes">Relações</a></nav>
+      <nav class="entradas" aria-label="Navegação principal"><a class="bt bt-mapa" href="#">Mapa</a><a class="bt bt-relacoes" href="#relacoes"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="4" cy="8" r="2.2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="3.5" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12.5" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.9 7L10.2 4.4M5.9 9L10.2 11.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Relações</span></a></nav>
       <button class="bt bt-duvidas" id="btn-duvidas" type="button" hidden>Dúvidas do grupo</button>
       <button class="bt" id="sair" type="button">Sair</button>
       <button class="bt bt-ajuda" id="ajuda" type="button" aria-label="Como ler o mapa">?</button>
@@ -437,6 +552,7 @@ function montar(d) {
     PESSOAS = []; COMUNS.clear();
   }
   EDITOR = !!d.editor;
+  SUGESTOES_SERVIDOR = quem && Array.isArray(d.sugestoes) ? d.sugestoes : [];
   editando = EDITOR && new URLSearchParams(location.search).get('editar') === '1';   // link direto para o modo de edição
   MAPA_EIXOS = Object.assign({}, d.eixos_assuntos || {});
   montarEixos(MAPA_EIXOS);
@@ -641,12 +757,14 @@ function abrirLente() {
 
 
 let NOTAS = {};
+let SUGESTOES_SERVIDOR = [];
 function alvoNota(a) { return a.virtual ? ['ano_tfg', 'tfg-' + a.ano] : ['assunto', a.id]; }
 function caixaNota(tipo, id) {
   if (!quem || (tipo === 'ano_tfg' && !/^tfg-[0-9]{4}$/.test(id))) return '';
   const k = tipo + ':' + id, texto = NOTAS[k] || '';
   if (!EDITOR) return (texto ? `<div class="nota-leitura"><b>Nota do grupo</b><p>${esc(texto)}</p></div>` : '') + caixaSugestaoNota(tipo, id);
-  return `<form class="nota" data-nota-tipo="${esc(tipo)}" data-nota-id="${esc(id)}"><label>Nota do grupo<textarea maxlength="1000" rows="3">${esc(texto)}</textarea></label><button class="bt" type="submit">Salvar nota</button></form>`;
+  const recebidas = typeof listaSugestoesRecebidas === 'function' ? listaSugestoesRecebidas(tipo, id) : '';
+  return `<form class="nota" data-nota-tipo="${esc(tipo)}" data-nota-id="${esc(id)}"><label>Nota do grupo<textarea maxlength="1000" rows="2">${esc(texto)}</textarea></label><button class="bt" type="submit">Salvar nota</button></form>${recebidas}`;
 }
 function pastasDoAssunto(a) {
   return [...a.ef].map(id => P[id]).filter(p => p && p.proprios > 0).sort((a,b) => (a.pai || a.id).localeCompare(b.pai || b.id) || a.nome.localeCompare(b.nome));
@@ -898,6 +1016,12 @@ function caminho() {
   const r = rota(), a = r.id && assuntoDe(r.id);
   const partes = a ? cadeia(a).filter(x => x.id !== EIXO_RAIZ).concat(a) : [];
   document.getElementById('caminho').innerHTML = `<h1><a href="#">Acervo ÉPURA</a></h1>` + (r.tela === 'relacoes' ? '<span class="sep">›</span><span>Relações</span>' : '') + partes.map(x => `<span class="sep" aria-hidden="true">›</span><a href="#${hashDe(x.id)}"${x.id === r.id ? ' aria-current="location"' : ''}>${esc(rot(x, true))}</a>`).join('');
+  document.querySelectorAll('.entradas a.bt').forEach(el => {
+    const ehRel = el.getAttribute('href') === '#relacoes';
+    const ativo = ehRel ? r.tela === 'relacoes' : r.tela !== 'relacoes';
+    if (ativo) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
 }
 function buscar(q) {
   if (typeof PONTE !== 'undefined' && PONTE.ativo && PONTE.indice) return executarBuscaPonte(q);
@@ -913,7 +1037,17 @@ function buscar(q) {
 }
 
 function listaPastasAssunto(a) {
-  return `<section class="pastas-assunto"><h3>Pastas do assunto</h3>${pastasDoAssunto(a).map(p => `<article class="pasta-assunto" data-pasta-id="${esc(p.id)}"><a class="item" data-id="pasta:${esc(p.id)}" href="#assunto/${esc(a.id)}/pasta/${esc(p.id)}"><span><b>${esc(p.nome)}</b><span class="sec">${plural(p.proprios, 'arquivo', 'arquivos')}${P[p.pai] ? ' · ' + esc(P[p.pai].nome) : ''}</span></span></a>${p.link ? `<a class="bt link-pasta" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir pasta no Drive</a>` : '<p class="sec">Pasta sem link disponível.</p>'}${caixaNota('pasta', p.id)}</article>`).join('') || '<p class="sec">Sem pastas com arquivo próprio.</p>'}</section>`;
+  const c = corDe(a);
+  const pastas = pastasDoAssunto(a);
+  return `<section class="pastas-assunto"><h3>Pastas do assunto</h3>` +
+    (pastas.map(p => `<article class="pasta-assunto" data-pasta-id="${esc(p.id)}">
+      <a class="item pasta-item" data-id="pasta:${esc(p.id)}" href="#assunto/${esc(a.id)}/pasta/${esc(p.id)}">
+        <i class="amostra-cor" style="background:${c[2]};border-color:${c[0]}" aria-hidden="true"></i>
+        <span class="pasta-texto"><b>${esc(p.nome)}</b><span class="sec">${plural(p.proprios, 'arquivo', 'arquivos')}${P[p.pai] ? ' · ' + esc(P[p.pai].nome) : ''}</span></span>
+      </a>
+      <div class="pasta-acoes">${p.link ? `<a class="bt link-pasta" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir pasta no Drive</a>` : '<p class="sec">Pasta sem link disponível.</p>'}</div>
+      ${caixaNota('pasta', p.id)}
+    </article>`).join('') || '<p class="sec">Sem pastas com arquivo próprio.</p>') + `</section>`;
 }
 function listaVizinhosAssunto(a) {
   const ids = vizinhosDoAssunto(a);
@@ -922,11 +1056,53 @@ function listaVizinhosAssunto(a) {
 
 function listaRelacoes() {
   const modelo = relacoesAtuais(), opcoes = opcoesRelacoes();
-  const seletor = (tipo, titulo) => `<label>${titulo}<select data-lente-relacoes="${tipo}" aria-label="${titulo}"><option value="">Escolher</option>${opcoes[tipo].map(v => `<option value="${esc(v)}"${String(lente[tipo] || '') === v ? ' selected' : ''}>${esc(tipo === 'linha' ? LINHAS[v] || v : v)}</option>`).join('')}</select></label>`;
-  return `<h2>Relações</h2><p>O mapa inteiro conserva os mesmos lugares.</p><div class="seletores-relacoes">` +
-    (quem ? seletor('pessoa', 'Pessoa') : '') + seletor('linha', 'Linha de pesquisa') + seletor('ano', 'Ano') + `</div>` +
-    (modelo.ativa ? `<button class="bt" id="limpar-lente" type="button">Limpar lente</button><p id="contagem-relacoes" role="status">${plural(modelo.itens.length,'círculo destacado','círculos destacados')} · ${plural(modelo.itens.reduce((n,x)=>n+(x.a.virtual ? x.a.tfgs.filter(a=>casaRelacao(a,lente,!!quem,limiteAnos(Object.values(A)))).length : 1),0),'assunto','assuntos')}</p><ul class="itens relacoes-itens">${modelo.itens.map(n=>itemMapa(n.a, n.a.virtual ? plural(n.a.tfgs.filter(a=>casaRelacao(a,lente,!!quem,limiteAnos(Object.values(A)))).length,'TFG correspondente','TFGs correspondentes') : undefined)).join('')}</ul>` :
-      `<p id="relacoes-geral">Todas as ligações de material em comum. Escolha uma lente para destacar assuntos.</p>`);
+  const anos = opcoes.ano;
+  const faixaAnos = anos.length > 1 ? anos[anos.length - 1] + '–' + anos[0] : (anos[0] || '—');
+  const seletor = (tipo, titulo, meta) => `<div class="lente-card${lente[tipo] ? ' ativa' : ''}">
+    <div class="lente-card-topo">
+      <label class="lente-card-titulo" for="lente-${tipo}">${titulo}</label>
+      <span class="lente-card-meta sec">${esc(meta)}</span>
+    </div>
+    <select id="lente-${tipo}" data-lente-relacoes="${tipo}" aria-label="${titulo}"><option value="">Escolher</option>${opcoes[tipo].map(v => `<option value="${esc(v)}"${String(lente[tipo] || '') === v ? ' selected' : ''}>${esc(tipo === 'linha' ? LINHAS[v] || v : v)}</option>`).join('')}</select>
+  </div>`;
+  const metricas = `<div class="rel-painel-metricas">
+    <div class="rel-metrica"><span class="rel-metrica-valor">${num(modelo.ligacoes.length)}</span><span class="rel-metrica-rotulo sec">${modelo.ativa ? 'ligações entre si' : 'ligações no mapa'}</span></div>
+    ${quem ? `<div class="rel-metrica"><span class="rel-metrica-valor">${num(opcoes.pessoa.length)}</span><span class="rel-metrica-rotulo sec">pessoas</span></div>` : ''}
+    <div class="rel-metrica"><span class="rel-metrica-valor">${num(opcoes.linha.length)}</span><span class="rel-metrica-rotulo sec">linhas de pesquisa</span></div>
+    <div class="rel-metrica"><span class="rel-metrica-valor">${esc(faixaAnos)}</span><span class="rel-metrica-rotulo sec">${plural(anos.length, 'ano coberto', 'anos cobertos')}</span></div>
+  </div>`;
+  const seletores = `<div class="seletores-relacoes">` +
+    (quem ? seletor('pessoa', 'Pessoa', plural(opcoes.pessoa.length, 'pessoa', 'pessoas')) : '') +
+    seletor('linha', 'Linha de pesquisa', plural(opcoes.linha.length, 'linha', 'linhas')) +
+    seletor('ano', 'Ano', faixaAnos) +
+    `</div>`;
+  if (!modelo.ativa) {
+    return `<h2>Relações</h2><p class="sec rel-intro">Explore as ligações entre assuntos no mapa inteiro por pessoa, linha de pesquisa ou ano.</p>` +
+      metricas + seletores +
+      `<div class="rel-geral-card" id="relacoes-geral"><p>Todas as ligações de material em comum estão desenhadas no mapa.</p><p class="sec">Escolha uma lente acima para destacar assuntos e ver a lista correspondente.</p></div>`;
+  }
+  const tipoAtivo = lente.pessoa ? 'Pessoa' : lente.linha ? 'Linha de pesquisa' : 'Ano';
+  const valorAtivo = lente.pessoa || (lente.linha ? (LINHAS[lente.linha] || lente.linha) : lente.ano);
+  const totalAssuntos = modelo.itens.reduce((n, x) => n + (x.a.virtual ? x.a.tfgs.filter(a => casaRelacao(a, lente, !!quem, limiteAnos(Object.values(A)))).length : 1), 0);
+  const porEixo = new Map();
+  modelo.itens.forEach(n => {
+    const e = n.a.eixo || 'centro';
+    porEixo.set(e, (porEixo.get(e) || 0) + 1);
+  });
+  const chipsEixos = [...porEixo.entries()].sort((a, b) => b[1] - a[1]).map(([eid, qtd]) => {
+    const cor = EIXOS[eid] ? EIXOS[eid][3] : (eid === EM_ABERTO ? COR_ABERTO : COR_CENTRO);
+    return `<span class="rel-eixo-chip"><i class="amostra-cor" style="background:${cor[1]};border-color:${cor[0]}" aria-hidden="true"></i>${esc(nomeEixo(eid))}: ${num(qtd)}</span>`;
+  }).join('');
+  const bannerAtivo = `<section class="rel-lente-ativa" aria-label="Lente selecionada">
+    <div class="rel-lente-topo"><span class="rel-lente-tipo">Lente: ${esc(tipoAtivo)}</span></div>
+    <p class="rel-lente-valor">${esc(valorAtivo)}</p>
+    <p id="contagem-relacoes" class="rel-contagem" role="status">${plural(modelo.itens.length, 'círculo destacado', 'círculos destacados')} · ${plural(totalAssuntos, 'assunto', 'assuntos')}</p>
+    ${chipsEixos ? `<div class="rel-eixos-resumo">${chipsEixos}</div>` : ''}
+    <button class="bt rel-limpar" id="limpar-lente" type="button">Limpar lente</button>
+  </section>`;
+  return `<h2>Relações</h2><p class="sec rel-intro">Explore as ligações entre assuntos no mapa inteiro por pessoa, linha de pesquisa ou ano.</p>` +
+    bannerAtivo + seletores +
+    `<ul class="itens relacoes-itens">${modelo.itens.map(n => itemMapa(n.a, n.a.virtual ? plural(n.a.tfgs.filter(a => casaRelacao(a, lente, !!quem, limiteAnos(Object.values(A)))).length, 'TFG correspondente', 'TFGs correspondentes') : undefined)).join('')}</ul>`;
 }
 // ---------- assunto (painel da direita) ----------
 function botoesDecisao(atual, classe) {
@@ -1074,14 +1250,14 @@ function painelLigar(pid) {
   };
 }
 
-// ---------- mapa único (propostas/plano_mapa_unico.md): posições fixas e câmera ----------
-// Um mapa só. Cada assunto tem um lugar calculado uma vez a partir da árvore de eixos; o lugar fixado à mão (aba Aparência) prevalece.
-// Escolher um eixo ou um assunto move a câmera e esmaece o resto: nenhum círculo muda de lugar.
+// ---------- mapa único com respiro e reagrupamento dinâmico ----------
+// Cada assunto tem um lugar base calculado a partir da árvore de eixos; o lugar fixado à mão (aba Aparência) prevalece.
+// Ao clicar num eixo ou círculo com itens internos, os círculos contidos reagrupam em tela com transição curta (< 300 ms).
 // TFGs: um círculo por ano dentro do eixo; focar o ano mostra os TFGs dele em volta.
 const G = { W: 0, H: 0, t: null, vista: 'eixos', nos: new Map(), lista: [], manchas: [], hubs: [], anos: {}, sat: {}, filhosM: {},
-  nitidos: new Set(), aceso: '', primeira: true, caixa: null, kmax: 3, quadro: 0, alvoSoltar: '',
-  semMovimento: matchMedia('(prefers-reduced-motion: reduce)').matches };
-const RAIOS = [0, 250, 400, 520, 640];
+  nitidos: new Set(), aceso: '', primeira: true, caixa: null, kmax: 3, quadro: 0, animRegrupar: 0, alvoSoltar: '', etiquetasCaixas: [],
+  semMovimento: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
+const RAIOS = [0, 320, 540, 720, 900];
 const raizG = () => EIXO_RAIZ;
 const estreita = () => innerWidth < 760;
 const ehHub = id => !!EIXOS[id] || id === EM_ABERTO;
@@ -1092,7 +1268,7 @@ const semArquivo = a => !estrutural(a) && !ehHub(a.id) && a.id !== EIXO_RAIZ && 
 const hashDe = id => (ehHub(id) ? 'eixo/' : 'assunto/') + id;
 const nomeE = id => { const t = EIXOS[id] ? EIXOS[id][1] : id === EM_ABERTO ? 'Em aberto' : RAMO[EIXO_RAIZ]; return estreita() ? t.replace(/^ÉPURAin/, '') : t; };
 const rot = (a, longo) => ehHub(a.id) || a.id === EIXO_RAIZ ? nomeE(a.id) : rotuloCurto(a, longo);
-const encurtar = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
+const encurtar = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '').replace(/[\s([:,\-–—]+$/, '') + '…' : t;
 const medidor = document.createElement('canvas').getContext('2d');
 const largura = (txt, cls) => { medidor.font = (/forte|lugar/.test(cls) ? '600 16px' : '400 14px') + ' Inter, system-ui, sans-serif'; return medidor.measureText(txt).width + 4; };
 
@@ -1120,40 +1296,79 @@ function raioDe(a) {
   return 5 + Math.sqrt(proprios(a)) * 1.05;
 }
 // fatia do leque: o espaço que os círculos de baixo pedem, amortecido para o eixo maior não tomar o mapa
-const espacoDe = a => filhosMapa(a).length ? d3.sum(filhosMapa(a), espacoDe) : raioDe(a) * 2 + 16;
-const pesoDe = a => Math.pow(espacoDe(a), .8);
-function por(a, a0, a1, prof, eixo, R) {
-  const ang = (a0 + a1) / 2; R = R == null ? RAIOS[Math.min(prof, 4)] : R;
-  const n = { id: a.id, a, ang, prof, eixo, r: raioDe(a), x: R * Math.cos(ang), y: R * Math.sin(ang) };
-  n.tx = n.x; n.ty = n.y; G.lista.push(n); G.nos.set(a.id, n);
-  if (prof === 1) { a0 += .03; a1 -= .03; }
+const espacoDe = a => filhosMapa(a).length ? d3.sum(filhosMapa(a), espacoDe) + 20 : raioDe(a) * 2 + 28;
+const pesoDe = a => Math.pow(espacoDe(a), .82);
+function por(a, a0, a1, prof, eixo, R, idx, totIrmaos) {
+  const ang = (a0 + a1) / 2;
+  let rBase = R == null ? RAIOS[Math.min(prof, 4)] : R;
+  if (R == null && prof >= 2 && (totIrmaos || 0) >= 10) rBase += (idx % 2 ? 36 : -24);
+  const n = { id: a.id, a, ang, prof, eixo, r: raioDe(a), x: rBase * Math.cos(ang), y: rBase * Math.sin(ang) };
+  n.tx = n.x; n.ty = n.y; n.bx = n.x; n.by = n.y; n.rx = n.x; n.ry = n.y;
+  G.lista.push(n); G.nos.set(a.id, n);
+  if (prof === 1) { a0 += .04; a1 -= .04; }
   const kids = filhosMapa(a), tot = d3.sum(kids, pesoDe); let t = a0;
-  kids.forEach(f => { const w = (a1 - a0) * pesoDe(f) / tot; por(f, t, t + w, prof + 1, eixo); t += w; });
+  kids.forEach((f, i) => { const w = (a1 - a0) * pesoDe(f) / tot; por(f, t, t + w, prof + 1, eixo, null, i, kids.length); t += w; });
 }
-// geometria fixa: a mesma árvore dá sempre os mesmos lugares (o sorteio do d3 tem semente fixa)
+function contornoMancha(id, modo) {
+  const pts = [];
+  const chave = modo === true || modo === 'base' ? 'b' : modo === 'alvo' ? 'r' : '';
+  G.lista.filter(n => n.eixo === id).forEach(n => {
+    const cx = chave ? n[chave + 'x'] : n.x, cy = chave ? n[chave + 'y'] : n.y, R = n.r + 30;
+    for (let i = 0; i < 12; i++) pts.push([cx + R * Math.cos(i * Math.PI / 6), cy + R * Math.sin(i * Math.PI / 6)]);
+  });
+  if (!pts.length) return { c: [0, 0], d: '' };
+  const h = d3.polygonHull(pts);
+  return { c: d3.polygonCentroid(h), d: d3.line().curve(d3.curveBasisClosed)(h) };
+}
+// geometria base com mais respiro entre círculos e manchas (a mesma árvore dá sempre os mesmos lugares)
 function calcularMapa() {
   G.lista = []; G.nos = new Map(); G.manchas = []; G.anos = {}; G.sat = {}; G.filhosM = {};
-  const c = A[EIXO_RAIZ], topo = -Math.PI / 2, folga = .16;
+  const c = A[EIXO_RAIZ], topo = -Math.PI / 2, folga = .22, gapEixo = .11;
   G.hubs = Object.keys(EIXOS).concat(EM_ABERTO).filter(id => A[id] && A[id].paiE === EIXO_RAIZ);
-  const n0 = { id: c.id, a: c, ang: topo, prof: 0, eixo: 'centro', r: 24, x: 0, y: 0, tx: 0, ty: 0 };
+  const n0 = { id: c.id, a: c, ang: topo, prof: 0, eixo: 'centro', r: 24, x: 0, y: 0, tx: 0, ty: 0, bx: 0, by: 0, rx: 0, ry: 0 };
   G.lista.push(n0); G.nos.set(c.id, n0);
-  const hubs = G.hubs.map(id => A[id]), tot = d3.sum(hubs, pesoDe); let t = topo + folga;
-  hubs.forEach(h => { const w = (2 * Math.PI - 2 * folga) * pesoDe(h) / tot; por(h, t, t + w, 1, h.id); t += w; });
+  const hubs = G.hubs.map(id => A[id]), tot = d3.sum(hubs, pesoDe);
+  const arco = Math.max(Math.PI, 2 * Math.PI - 2 * folga - Math.max(0, hubs.length - 1) * gapEixo);
+  let t = topo + folga;
+  hubs.forEach(h => { const w = arco * pesoDe(h) / tot; por(h, t, t + w, 1, h.id); t += w + gapEixo; });
   // o que é do planejamento geral fica junto do centro, na folga do topo
-  filhosMapa(c).filter(f => !G.nos.has(f.id)).forEach((f, i) => por(f, topo - .5 + i, topo + .5 + i, 1, 'centro', 135));
-  // afasta os que se tocam, sem tirar centro e eixos do lugar
+  filhosMapa(c).filter(f => !G.nos.has(f.id)).forEach((f, i) => por(f, topo - .5 + i, topo + .5 + i, 1, 'centro', 165));
+  // afasta os que se tocam e mantém canal limpo entre eixos vizinhos
   G.lista.forEach(n => { if (n.prof === 0 || ehHub(n.id)) { n.fx = n.x; n.fy = n.y; } });
-  const sim = d3.forceSimulation(G.lista).force('x', d3.forceX(n => n.tx).strength(.3)).force('y', d3.forceY(n => n.ty).strength(.3))
-    .force('toque', d3.forceCollide(n => n.r + 9).iterations(3)).stop();
-  for (let i = 0; i < 300; i++) sim.tick();
+  function forcaSepararEixos(alpha) {
+    for (let i = 0; i < G.lista.length; i++) {
+      const a = G.lista[i];
+      for (let j = i + 1; j < G.lista.length; j++) {
+        const b = G.lista[j];
+        if (a.eixo === b.eixo || a.prof === 0 || b.prof === 0) continue;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d = Math.hypot(dx, dy) || 0.01;
+        const min = a.r + b.r + 58;
+        if (d < min) {
+          const empurrao = (min - d) / d * alpha * 0.45;
+          if (!a.fx) { a.vx -= dx * empurrao; a.vy -= dy * empurrao; }
+          if (!b.fx) { b.vx += dx * empurrao; b.vy += dy * empurrao; }
+        }
+      }
+    }
+  }
+  const sim = d3.forceSimulation(G.lista)
+    .force('x', d3.forceX(n => n.tx).strength(.28))
+    .force('y', d3.forceY(n => n.ty).strength(.28))
+    .force('toque', d3.forceCollide(n => n.r + 16).iterations(4))
+    .force('eixos', forcaSepararEixos)
+    .stop();
+  for (let i = 0; i < 340; i++) sim.tick();
   // lugar fixado à mão no modo de edição: vale por cima do calculado, sem empurrar os vizinhos
-  G.lista.forEach(n => { delete n.fx; delete n.fy; delete n.vx; delete n.vy; const p = POS.eixos[n.id]; if (p) { n.x = p[0]; n.y = p[1]; } });
+  G.lista.forEach(n => {
+    delete n.fx; delete n.fy; delete n.vx; delete n.vy;
+    const p = POS.eixos[n.id]; if (p) { n.x = p[0]; n.y = p[1]; }
+    n.bx = n.x; n.by = n.y; n.rx = n.x; n.ry = n.y;
+  });
   // mancha de cada eixo: contorno suave em volta dos círculos dele
   G.hubs.forEach(id => {
-    const pts = [];
-    G.lista.filter(n => n.eixo === id).forEach(n => { const R = n.r + 34; for (let i = 0; i < 12; i++) pts.push([n.x + R * Math.cos(i * Math.PI / 6), n.y + R * Math.sin(i * Math.PI / 6)]); });
-    const h = d3.polygonHull(pts);
-    G.manchas.push({ id, c: d3.polygonCentroid(h), d: d3.line().curve(d3.curveBasisClosed)(h), cor: corDe(A[id]) });
+    const m = contornoMancha(id, 'base');
+    G.manchas.push({ id, c: m.c, bc: m.c, d: m.d, bd: m.d, rd: m.d, cor: corDe(A[id]) });
   });
 }
 const subarvore = id => { const out = []; (function f(a) { out.push(a.id); filhosMapa(a).forEach(f); })(assuntoDe(id)); return out.filter(x => G.nos.has(x)); };
@@ -1169,14 +1384,18 @@ function visivelDe(id) {
 }
 // TFGs de um ano: bolinhas em volta do círculo do ano (também fixas: calculadas uma vez por ano)
 function satelites(g) {
-  if (G.sat[g.id]) return G.sat[g.id];
-  const n = G.nos.get(g.id), cs = g.tfgs.map(a => ({ a, r: 5 + Math.sqrt(proprios(a)) * 1.3 }));
+  const n = G.nos.get(g.id);
+  if (G.sat[g.id]) {
+    G.sat[g.id].cs.forEach(c => { c.x = n.x + c.dx; c.y = n.y + c.dy; });
+    return G.sat[g.id];
+  }
+  const cs = g.tfgs.map(a => ({ a, r: 5 + Math.sqrt(proprios(a)) * 1.3 }));
   const rmax = d3.max(cs, c => c.r), k = cs.length;
   let R = n.r + 22 + rmax;
   const passo = () => 2 * Math.asin(Math.min(1, (rmax + 6) / R));
   while (passo() * k > 2 * Math.PI) R += 4;
   const p = Math.max(passo(), Math.min(2 * Math.PI / k, 1));
-  cs.forEach((c, i) => { c.ang = n.ang + (i - (k - 1) / 2) * p; c.x = n.x + R * Math.cos(c.ang); c.y = n.y + R * Math.sin(c.ang); });
+  cs.forEach((c, i) => { c.ang = n.ang + (i - (k - 1) / 2) * p; c.dx = R * Math.cos(c.ang); c.dy = R * Math.sin(c.ang); c.x = n.x + c.dx; c.y = n.y + c.dy; });
   return G.sat[g.id] = { cs, R, alcance: R + rmax + 8 };
 }
 const satAtual = () => { const r = rota(), g = r.tela === 'assunto' && G.anos[visivelDe(r.id)]; return g ? satelites(g) : null; };
@@ -1267,7 +1486,8 @@ function desenharBase() {
   G.gN.selectAll('circle.anel').data(G.lista.filter(n => n.a.virtual)).join('circle').attr('class', 'anel').attr('stroke', n => corDe(n.a)[0]);
   G.gN.selectAll('circle.bola').data(G.lista).join('circle').attr('class', n => 'bola' + (semArquivo(n.a) ? ' vazio' : ''))
     .attr('fill', n => { const c = corDe(n.a); return ehHub(n.id) || n.id === EIXO_RAIZ ? c[0] : estrutural(n.a) ? '#f3f1ec' : c[1]; })
-    .attr('stroke', n => corDe(n.a)[0]);
+    .attr('stroke', n => corDe(n.a)[0])
+    .append('title').text(n => tituloDe(n.a));
   posicionar();
   // miniatura: o mapa inteiro e o retângulo da câmera
   const b = caixaDe(G.lista.map(n => n.id), 40), mini = d3.select('#mini').attr('viewBox', [b[0], b[1], b[2] - b[0], b[3] - b[1]].join(' '));
@@ -1281,6 +1501,14 @@ function posicionar() {
   G.gN.selectAll('circle').attr('cx', n => n.x).attr('cy', n => n.y);
   G.gN.selectAll('circle.bola').classed('alvo', n => n.id === G.alvoSoltar);
 }
+function atualizarManchasDom(usarAlvo) {
+  G.manchas.forEach(m => {
+    const c = usarAlvo ? m.rd : contornoMancha(m.id, 'atual').d;
+    if (c) m.d = c;
+  });
+  G.gM.selectAll('path.mancha').attr('d', m => m.d);
+  G.gM.selectAll('path.mancha-borda').attr('d', m => m.d);
+}
 function caixaDe(ids, margem) {
   const ns = ids.map(id => G.nos.get(id)), m = margem || 0;
   return [d3.min(ns, n => n.x - n.r) - m, d3.min(ns, n => n.y - n.r) - m, d3.max(ns, n => n.x + n.r) + m, d3.max(ns, n => n.y + n.r) + m];
@@ -1288,10 +1516,13 @@ function caixaDe(ids, margem) {
 function voar(caixa, kmax, semAnimar) {
   G.caixa = caixa; G.kmax = kmax || 3;
   if (!G.W || !G.H) return;
-  const m = estreita() ? 26 : 70, [x0, y0, x1, y1] = caixa;
-  const k = Math.min(G.kmax, (G.W - 2 * m) / (x1 - x0), (G.H - 2 * m) / (y1 - y0));
+  const r = rota(), bandaEstreita = r.tela === 'assunto' && G.W < 520 && G.vizinhos && G.vizinhos.length;
+  const mx = estreita() ? 26 : 70, my = bandaEstreita ? Math.max(mx, 58) : mx, [x0, y0, x1, y1] = caixa;
+  const k = Math.min(G.kmax, (G.W - 2 * mx) / (x1 - x0), (G.H - 2 * my) / (y1 - y0));
   const t = d3.zoomIdentity.translate(G.W / 2 - k * (x0 + x1) / 2, G.H / 2 - k * (y0 + y1) / 2).scale(k);
-  if (G.primeira || G.semMovimento || semAnimar) G.svg.interrupt().call(G.zoom.transform, t); else G.svg.transition().duration(900).call(G.zoom.transform, t);
+  const reduzido = G.semMovimento || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (G.primeira || reduzido || semAnimar) G.svg.interrupt().call(G.zoom.transform, t);
+  else G.svg.transition().duration(260).ease(d3.easeCubicOut).call(G.zoom.transform, t);
   G.primeira = false;
 }
 const enquadrar = () => { if (G.caixa) voar(G.caixa, G.kmax); };
@@ -1299,15 +1530,161 @@ const enquadrar = () => { if (G.caixa) voar(G.caixa, G.kmax); };
 // lente (linha de pesquisa ou pessoa): quem não casa esmaece, no lugar
 const temLente = () => !!(lente.linha || lente.pessoa || lente.ano);
 const casaLente = n => n.a.virtual ? n.a.tfgs.some(t => naLente(t)) : !!naLente(n.a);
+// Reagrupa os círculos internos ao clicar em um eixo ou círculo pai, mantendo todos os 104 acessíveis.
+function prepararReagrupamento(r) {
+  G.lista.forEach(n => { n.rx = n.bx; n.ry = n.by; });
+  G.manchas.forEach(m => { m.rd = m.bd; });
+  if (editando) return false;
+  const subNos = id => subarvore(id).slice(1).map(x => G.nos.get(x)).filter(Boolean);
+  const empurrarExternos = (cx, cy, raioLivre, ativosSet) => {
+    G.lista.forEach(n => {
+      if (ativosSet.has(n.id)) return;
+      const dx = n.rx - cx, dy = n.ry - cy, dist = Math.hypot(dx, dy);
+      const min = raioLivre + n.r + 22;
+      if (dist < min) {
+        const ang = dist > 0.01 ? Math.atan2(dy, dx) : n.ang;
+        n.rx = cx + min * Math.cos(ang);
+        n.ry = cy + min * Math.sin(ang);
+      }
+    });
+  };
+  if (r.tela === 'eixo' && G.nos.has(r.id)) {
+    const hub = G.nos.get(r.id), mancha = G.manchas.find(m => m.id === r.id);
+    const hx = mancha ? (hub.bx * 0.25 + mancha.bc[0] * 0.75) : hub.bx;
+    const hy = mancha ? (hub.by * 0.25 + mancha.bc[1] * 0.75) : hub.by;
+    hub.rx = hx; hub.ry = hy;
+    const diretos = filhosMapa(hub.a).map(f => G.nos.get(f.id)).filter(Boolean)
+      .sort((a, b) => subNos(b.id).length - subNos(a.id).length || proprios(b.a) - proprios(a.a) || (b.a.ano || 0) - (a.a.ano || 0) || a.id.localeCompare(b.id));
+    if (!diretos.length) return false;
+    const pesos = diretos.map(f => Math.max(1, Math.sqrt(1 + subNos(f.id).length * 0.85)));
+    const somaPesos = d3.sum(pesos) || 1;
+    const somaDiam = d3.sum(diretos, f => f.r * 2 + 30);
+    const R1 = Math.max(125, somaDiam / (2 * Math.PI));
+    let a0 = -Math.PI / 2, rMax = R1 + 40;
+    const grupo = [hub];
+    diretos.forEach((f, idx) => {
+      const w = 2 * Math.PI * pesos[idx] / somaPesos, ang = a0 + w / 2;
+      f.rx = hx + R1 * Math.cos(ang); f.ry = hy + R1 * Math.sin(ang);
+      grupo.push(f);
+      const sub = subNos(f.id).sort((a, b) => (b.a.ano || 0) - (a.a.ano || 0) || proprios(b.a) - proprios(a.a) || a.id.localeCompare(b.id));
+      if (sub.length) {
+        const span = Math.max(w * 0.92, Math.min(Math.PI * 1.15, sub.length * 0.16));
+        const rInner = R1 + 90, rOuter = R1 + 150;
+        sub.forEach((s, j) => {
+          const passo = sub.length === 1 ? 0 : (j / (sub.length - 1) - 0.5) * span;
+          const rs = sub.length > 8 ? (j % 2 === 0 ? rInner : rOuter) : rInner;
+          s.rx = hx + rs * Math.cos(ang + passo); s.ry = hy + rs * Math.sin(ang + passo);
+          rMax = Math.max(rMax, rs + s.r + 16);
+          grupo.push(s);
+        });
+      }
+      a0 += w;
+    });
+    hub.fx = hx; hub.fy = hy;
+    grupo.forEach(n => { n._tx = n.rx; n._ty = n.ry; n.x = n.rx; n.y = n.ry; });
+    const sim = d3.forceSimulation(grupo)
+      .force('x', d3.forceX(n => n._tx).strength(.42))
+      .force('y', d3.forceY(n => n._ty).strength(.42))
+      .force('col', d3.forceCollide(n => n.r + 14).iterations(4))
+      .stop();
+    for (let i = 0; i < 60; i++) sim.tick();
+    delete hub.fx; delete hub.fy;
+    grupo.forEach(n => { n.rx = n.x; n.ry = n.y; delete n._tx; delete n._ty; delete n.vx; delete n.vy; });
+    const ativos = new Set(grupo.map(n => n.id));
+    rMax = Math.max(rMax, d3.max(grupo, n => Math.hypot(n.rx - hx, n.ry - hy) + n.r) || 120);
+    empurrarExternos(hx, hy, rMax + 18, ativos);
+    if (mancha) mancha.rd = contornoMancha(r.id, 'alvo').d || mancha.bd;
+    return true;
+  }
+  if (r.tela === 'assunto') {
+    const no = G.nos.get(visivelDe(r.id));
+    if (!no || no.id === EIXO_RAIZ) return false;
+    const perto = filhosMapa(no.a).map(f => G.nos.get(f.id)).filter(Boolean)
+      .sort((a, b) => (b.a.ano || 0) - (a.a.ano || 0) || proprios(b.a) - proprios(a.a) || a.id.localeCompare(b.id));
+    if (!perto.length) return false;
+    const pastas = pastasDoAssunto(assuntoDe(r.id));
+    const maxRPasta = pastas.length ? Math.max(...pastas.map(p => 4 + Math.sqrt(p.proprios) * .65)) : 0;
+    const passoPasta = maxRPasta * 2 + 10, porAnelPasta = pastas.length ? Math.max(8, Math.ceil(Math.sqrt(pastas.length) * 2)) : 8;
+    const rPastaEst = pastas.length ? Math.max(no.r + 42 + maxRPasta, porAnelPasta * passoPasta / (2 * Math.PI)) + Math.floor(pastas.length / porAnelPasta) * passoPasta + maxRPasta + 24 : 0;
+    const maxR = d3.max(perto, n => n.r) || 12;
+    let R = Math.max(no.r + 84, rPastaEst + 34), idx = 0, rMax = R;
+    while (idx < perto.length) {
+      const passo = maxR * 2 + 28;
+      const cap = Math.max(6, Math.floor((2 * Math.PI * R) / passo));
+      const lote = perto.slice(idx, idx + cap);
+      lote.forEach((n, j) => {
+        const ang = -Math.PI / 2 + (j / lote.length) * 2 * Math.PI;
+        n.rx = no.bx + R * Math.cos(ang);
+        n.ry = no.by + R * Math.sin(ang);
+        rMax = Math.max(rMax, R + n.r + 16);
+      });
+      idx += lote.length;
+      R += passo + 10;
+    }
+    const ativos = new Set([no.id].concat(perto.map(n => n.id)));
+    empurrarExternos(no.bx, no.by, rMax + 18, ativos);
+    const mancha = G.manchas.find(m => m.id === no.eixo);
+    if (mancha) mancha.rd = contornoMancha(no.eixo, 'alvo').d || mancha.bd;
+    return true;
+  }
+  return false;
+}
+
+function animarReagrupamento(possuiLigacoesPasta) {
+  cancelAnimationFrame(G.animRegrupar);
+  const alinharCamadas = () => {
+    const focoNo = G.sel && G.nos.get(G.sel);
+    const ox = focoNo ? focoNo.x - focoNo.rx : 0, oy = focoNo ? focoNo.y - focoNo.ry : 0;
+    const tr = (Math.abs(ox) > 0.05 || Math.abs(oy) > 0.05) ? `translate(${ox},${oy})` : null;
+    G.gPastas.attr('transform', tr);
+    G.gSat.attr('transform', tr);
+    if (possuiLigacoesPasta && focoNo) {
+      G.gLig.selectAll('line.linha-vizinho').attr('x1', focoNo.x).attr('y1', focoNo.y).attr('x2', d => d.n.x).attr('y2', d => d.n.y);
+    }
+  };
+  const reduzido = G.semMovimento || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const mudou = G.lista.some(n => Math.abs(n._sx - n.rx) > 0.2 || Math.abs(n._sy - n.ry) > 0.2);
+  if (reduzido || G.primeira || !mudou) {
+    G.lista.forEach(n => { n.x = n.rx; n.y = n.ry; });
+    posicionar();
+    atualizarManchasDom(true);
+    alinharCamadas();
+    aoMover();
+    return;
+  }
+  G.lista.forEach(n => { n.x = n._sx; n.y = n._sy; });
+  posicionar();
+  atualizarManchasDom(false);
+  alinharCamadas();
+  const t0 = performance.now(), dur = 240;
+  const passo = agora => {
+    const p = Math.min(1, (agora - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    G.lista.forEach(n => {
+      n.x = n._sx + (n.rx - n._sx) * e;
+      n.y = n._sy + (n.ry - n._sy) * e;
+    });
+    posicionar();
+    atualizarManchasDom(p >= 1);
+    alinharCamadas();
+    if (p < 1) G.animRegrupar = requestAnimationFrame(passo);
+    else aoMover();
+  };
+  G.animRegrupar = requestAnimationFrame(passo);
+}
+
 // estado da câmera (rota) → o que fica nítido, o que aparece em volta do foco e para onde a câmera vai
 function aplicarMapa(voa) {
   if (!G.svg) return;
   const r = rota(); document.getElementById('zoom').hidden = r.tela === 'relacoes'; G.gSat.selectAll('*').remove();
   G.gPastas.selectAll('*').remove(); G.gLig.selectAll('*').remove();
   G.pastas = []; G.vizinhos = [];
+  G.lista.forEach(n => { n._sx = n.x; n._sy = n.y; });
+  prepararReagrupamento(r);
+  G.lista.forEach(n => { n.x = n.rx; n.y = n.ry; });
   let nit, caixa, kmax = 3, eixos = new Set(G.hubs), sel = '';
   const no = r.tela === 'assunto' ? G.nos.get(visivelDe(r.id)) : r.tela === 'eixo' ? G.nos.get(r.id) : null;
-  if (no && r.tela === 'eixo') { const ids = subarvore(r.id); nit = new Set(ids); caixa = caixaDe(ids, 30); kmax = 2.4; eixos = new Set([r.id]); }
+  if (no && r.tela === 'eixo') { const ids = subarvore(r.id); nit = new Set(ids); caixa = caixaDe(ids, 40); kmax = 2.4; eixos = new Set([r.id]); }
   else if (no) {
     const a = no.a, perto = filhosMapa(a).map(f => f.id).filter(x => G.nos.has(x)), c = corDe(a);
     sel = no.id; nit = new Set([no.id].concat(perto)); eixos = new Set([no.eixo]);
@@ -1317,7 +1694,8 @@ function aplicarMapa(voa) {
       G.gSat.append('circle').attr('class', 'ninho').attr('cx', no.x).attr('cy', no.y).attr('r', s.alcance).attr('stroke', c[0]);
       G.gSat.selectAll('line').data(s.cs).join('line').attr('class', 'raio').attr('x1', no.x).attr('y1', no.y).attr('x2', d => d.x).attr('y2', d => d.y).attr('stroke', c[1]);
       G.gSat.selectAll('circle.sat').data(s.cs).join('circle').attr('class', d => 'sat' + (proprios(d.a) ? '' : ' vazio') + (d.a.id === r.id ? ' sel' : ''))
-        .attr('cx', d => d.x).attr('cy', d => d.y).attr('r', d => d.r).attr('fill', c[1]).attr('stroke', c[0]);
+        .attr('cx', d => d.x).attr('cy', d => d.y).attr('r', d => d.r).attr('fill', c[1]).attr('stroke', c[0])
+        .append('title').text(d => tituloDe(d.a));
       G.gSat.append('circle').attr('class', 'bola copia' + (semArquivo(a) ? ' vazio' : '')).attr('cx', no.x).attr('cy', no.y).attr('fill', c[1]).attr('stroke', c[0]).datum(no);
       G.gSat.append('circle').attr('class', 'anel copia').attr('cx', no.x).attr('cy', no.y).attr('stroke', c[0]).datum(no);
     }
@@ -1328,8 +1706,8 @@ function aplicarMapa(voa) {
     G.vizinhos.forEach(v => nit.add(v.n.id));
     G.gLig.selectAll('line').data(G.vizinhos).join('line').attr('class', 'linha-vizinho').attr('x1', no.x).attr('y1', no.y).attr('x2', d => d.n.x).attr('y2', d => d.n.y);
     caixa = [no.x - alc, no.y - alc, no.x + alc, no.y + alc];
-    if (perto.length) { const b = caixaDe(perto, 24); caixa = [Math.min(caixa[0], b[0]), Math.min(caixa[1], b[1]), Math.max(caixa[2], b[2]), Math.max(caixa[3], b[3])]; }
-  } else { nit = new Set(G.lista.map(n => n.id)); caixa = caixaDe(G.lista.map(n => n.id), 30); }
+    if (perto.length) { const b = caixaDe(perto, 34); caixa = [Math.min(caixa[0], b[0]), Math.min(caixa[1], b[1]), Math.max(caixa[2], b[2]), Math.max(caixa[3], b[3])]; }
+  } else { nit = new Set(G.lista.map(n => n.id)); caixa = caixaDe(G.lista.map(n => n.id), 36); }
   if (r.tela === 'relacoes') {
     const modelo = relacoesAtuais();
     if (modelo.ativa) nit = new Set(modelo.itens.map(n => n.id));
@@ -1350,7 +1728,7 @@ function aplicarMapa(voa) {
     .attr('tabindex', n => r.tela === 'relacoes' && nit.has(n.id) && temLente() ? 0 : null)
     .attr('role', r.tela === 'relacoes' ? 'link' : null).attr('aria-label', n => r.tela === 'relacoes' ? tituloDe(n.a) : null)
     .on('focus.relacoes', (ev,n)=>acender(n.id)).on('keydown.relacoes', (ev,n)=>{ if (ev.key === 'Enter') { ev.preventDefault(); tocarNo(n.id); } });
-  aoMover();
+  animarReagrupamento(!!(no && r.tela === 'assunto'));
 }
 function rNoRelacao(ev) { return rota().tela === 'relacoes' && ev.target.matches('circle.bola') ? d3.select(ev.target).datum() : null; }
 function aoMover() {
@@ -1370,8 +1748,9 @@ function pedirRotulos() {
 }
 // cantos que os botões de zoom e a miniatura ocupam
 function reservas() {
-  const out = [{ x0: G.W - 60, x1: G.W, y0: 0, y1: 164 }];
-  if (innerWidth >= 480) out.push({ x0: G.W - 152, x1: G.W, y0: G.H - 152, y1: G.H });
+  const out = [];
+  if (innerWidth >= 760) out.push({ x0: G.W - 64, x1: G.W, y0: 0, y1: 168 });
+  if (innerWidth >= 480) out.push({ x0: G.W - 156, x1: G.W, y0: G.H - 156, y1: G.H });
   return out;
 }
 // rótulos em tamanho de tela, sempre na horizontal: cada um tenta o lado de fora, o outro lado, embaixo e em cima,
@@ -1388,7 +1767,15 @@ function rotular() {
     c.push({ sx, sy, rs, k: n.id || n.a.id, dono: n.id || n.a.id, txt: txt || rot(n.a), cls, prio,
       pos: n.prof === 0 ? [baixo, cima] : [lado(dir), lado(-dir), baixo, cima, canto(dir, 1), canto(dir, -1), canto(-dir, 1), canto(-dir, -1)] });
   };
-  const lugares = () => G.manchas.forEach(m => { const [x, y] = T.apply(m.c); c.push({ k: 'lugar-' + m.id, txt: nomeE(m.id), cls: 'lugar', prio: m.id === 'quad-contexturas' ? 92 : m.id === 'quad-mostra' ? 91 : 90, cor: m.cor[0], pos: [[0, 0], [0, -24], [0, 24], [-30, 0], [30, 0], [-30, -24], [30, -24], [-30, 24], [30, 24], [0, -48], [0, 48], [-60, 0], [60, 0], [-60, -24], [60, -24], [-60, 24], [60, 24], [-90, 0], [90, 0], [-90, -24], [90, -24], [-90, 24], [90, 24], [0, -72], [0, 72], [-60, -48], [60, -48], [-60, 48], [60, 48]].map(([dx, dy]) => ({ anc: 'middle', x: x + dx, y: y + dy + 5 })) }); });
+  const lugares = () => G.manchas.forEach(m => {
+    const [x, y] = T.apply(m.c), txt = nomeE(m.id);
+    const pos = [[0, 0], [0, -24], [0, 24], [-30, 0], [30, 0], [-30, -24], [30, -24], [-30, 24], [30, 24], [0, -48], [0, 48], [-60, 0], [60, 0], [-60, -24], [60, -24], [-60, 24], [60, 24], [-90, 0], [90, 0], [-90, -24], [90, -24], [-90, 24], [90, 24], [0, -72], [0, 72], [-60, -48], [60, -48], [-60, 48], [60, 48]].map(([dx, dy]) => ({ anc: 'middle', x: x + dx, y: y + dy + 5 }));
+    if (m.id === 'quad-contexturas' && G.W < 640) {
+      const wCtx = largura(txt, 'lugar'), xs = Math.max(4, Math.min(x - 22, W - wCtx - 4));
+      pos.unshift({ anc: 'start', x: xs, y: y + 6 }, { anc: 'start', x: xs, y: y - 4 }, { anc: 'start', x: xs, y: y - 16 }, { anc: 'middle', x: x + 28, y: y - 16 });
+    }
+    c.push({ k: 'lugar-' + m.id, txt, cls: 'lugar', prio: m.id === 'quad-contexturas' ? 92 : m.id === 'quad-mostra' ? 91 : 90, cor: m.cor[0], pos });
+  });
   const centro = G.nos.get(EIXO_RAIZ), foco = G.sel && G.nos.get(G.sel), sat = satAtual();
   if (relacoes) {
     // O teto inclui o item aceso; os demais itens continuam na lista sincronizada.
@@ -1404,9 +1791,12 @@ function rotular() {
       .forEach((id, i) => add(G.nos.get(id), 'sec', 70 - i));
   } else if (foco) {
     add(foco, 'forte', 100, rot(foco.a, true));
-    G.nitidos.forEach(id => { if (id !== foco.id) add(G.nos.get(id), 'sec', 60); });
-    (G.pastas || []).forEach(d => add({ id: 'pasta:' + d.p.id, a: foco.a, x:d.x, y:d.y, r:d.r, ang:Math.atan2(d.y-foco.y,d.x-foco.x), prof:9 }, 'sec', 55, encurtar(d.p.nome, 30), d.r * T.k));
-    if (sat) sat.cs.forEach(d => add({ a: d.a, x: d.x, y: d.y, ang: d.ang, prof: 9 }, d.a.id === r.id ? 'forte' : 'sec', d.a.id === r.id ? 99 : 80, null, d.r * T.k));
+    G.nitidos.forEach(id => { if (id !== foco.id) add(G.nos.get(id), 'sec', G.aceso === id ? 95 : 60, G.aceso === id ? tituloDe(G.nos.get(id).a) : null); });
+    (G.pastas || []).forEach(d => {
+      const pid = 'pasta:' + d.p.id, acesa = G.aceso === pid;
+      add({ id: pid, a: foco.a, x: d.x, y: d.y, r: d.r, ang: Math.atan2(d.y - foco.y, d.x - foco.x), prof: 9 }, 'sec', acesa ? 96 : 55, acesa ? d.p.nome : encurtar(d.p.nome, 30), d.r * T.k);
+    });
+    if (sat) sat.cs.forEach(d => add({ a: d.a, x: d.x, y: d.y, ang: d.ang, prof: 9 }, d.a.id === r.id ? 'forte' : 'sec', d.a.id === r.id ? 99 : (G.aceso === d.a.id ? 94 : 80), G.aceso === d.a.id ? tituloDe(d.a) : null, d.r * T.k));
   } else {
     lugares(); add(centro, 'forte', 100);
     if (temLente()) G.nitidos.forEach(id => { if (id !== EIXO_RAIZ && !ehHub(id)) add(G.nos.get(id), 'sec', 30 + Math.min(40, G.nos.get(id).r)); });
@@ -1441,8 +1831,10 @@ function rotular() {
       q.pos.push(...grade);
     }
     const caixa = p => { const x0 = p.anc === 'start' ? p.x : p.anc === 'end' ? p.x - w : p.x - w / 2; return { x0: x0 - (relacoes ? 6 : 0), x1: x0 + w + (relacoes ? 6 : 0), y0: p.y + topo, y1: p.y + fundo }; };
+    const etqObs = !relacoes && q.prio < 100 ? (G.etiquetasCaixas || []) : [];
     const livre = b => b.x0 >= 2 && b.x1 <= W - 2 && b.y0 >= 0 && b.y1 <= H &&
       !postos.some(o => b.x0 < o.x1 + 4 && b.x1 > o.x0 - 4 && b.y0 < o.y1 + 1 && b.y1 > o.y0 - 1) &&
+      !etqObs.some(o => b.x0 < o.x1 + 4 && b.x1 > o.x0 - 4 && b.y0 < o.y1 + 2 && b.y1 > o.y0 - 2) &&
       !obst.some(o => o.id !== q.dono && Math.hypot(o.x - Math.max(b.x0, Math.min(o.x, b.x1)), o.y - Math.max(b.y0, Math.min(o.y, b.y1))) < o.r);
     const p = q.pos.find(p => livre(caixa(p)));
     if (p) postos.push(Object.assign(caixa(p), q, p));
@@ -1499,7 +1891,7 @@ function acender(id) {
   G.cena.selectAll('circle.bola').classed('aceso', n => !!no && n.id === no);
   G.cena.selectAll('circle.sat').classed('aceso', d => d.a.id === id);
   G.gPastas.selectAll('circle').classed('aceso', d => 'pasta:' + d.p.id === id);
-  document.querySelectorAll('#lado .item[data-id]').forEach(el => el.classList.toggle('aceso', el.dataset.id === id));
+  document.querySelectorAll('#lado .item[data-id], #etiquetas-borda .etiqueta-vizinho[data-id]').forEach(el => el.classList.toggle('aceso', el.dataset.id === id));
   pedirRotulos();
 }
 
@@ -1507,12 +1899,13 @@ function acender(id) {
 function legenda() {
   const eixos = G.hubs.map(id => `<span><i class="amostra-cor" style="background:${corDe(A[id])[1]};border-color:${corDe(A[id])[0]}"></i>${esc(nomeEixo(id))}</span>`).join('');
   document.getElementById('legenda').innerHTML = `<h2>Como ler o mapa</h2>
-    <h3 class="rotulo">Lugar</h3><p class="sec">Cada assunto tem um lugar fixo. A mancha colorida é o território de um eixo; o centro é o planejamento geral. Tocar num eixo ou num círculo aproxima; tocar no fundo volta ao mapa inteiro.</p>
+    <h3 class="rotulo">Lugar</h3><p class="sec">Cada assunto parte do território do seu eixo; o centro é o planejamento geral. Tocar num eixo ou círculo com itens internos aproxima e reorganiza seus elementos em volta; tocar no fundo volta ao mapa inteiro.</p>
     <h3 class="rotulo">Cor: eixo</h3><div class="legenda">${eixos}</div>
     <h3 class="rotulo">Tamanho: quantidade de arquivos</h3><div class="legenda"><span><i class="amostra-cor" style="background:#b9b2a4;border-color:#5c574e;width:10px;height:10px"></i>poucos</span>
       <span><i class="amostra-cor" style="background:#b9b2a4;border-color:#5c574e;width:26px;height:26px"></i>muitos</span>
       <span><i class="amostra-cor vazia" style="border-color:#5c574e"></i>sem arquivo no Drive do grupo</span></div>
     <h3 class="rotulo">Círculo com anel</h3><p class="sec">Os TFGs de um ano. Tocar nele mostra os trabalhos daquele ano em volta.</p>
+    <h3 class="rotulo">Atalhos de teclado</h3><p class="sec">Pressione <code>/</code> para buscar, <code>↓</code> para percorrer resultados e <code>Esc</code> para fechar janelas ou voltar ao mapa inteiro.</p>
     <form method="dialog"><button class="bt" type="submit">Fechar</button></form>`;
 }
 
@@ -1545,23 +1938,102 @@ function desenharPastas(a, no) {
 }
 function etiquetasVizinhos() {
   let camada = document.getElementById('etiquetas-borda');
-  if (!camada) { camada = document.createElement('div'); camada.id = 'etiquetas-borda'; camada.className='etiquetas-borda'; document.getElementById('mapa').append(camada); }
+  if (!camada) { camada = document.createElement('div'); camada.id = 'etiquetas-borda'; camada.className = 'etiquetas-borda'; document.getElementById('mapa').append(camada); }
   camada.replaceChildren();
-  if (rota().tela !== 'assunto') return;
-  const ocupados = [], limite = innerWidth <= 375 ? 3 : 8;
+  G.etiquetasCaixas = [];
+  if (rota().tela !== 'assunto' || !G.W || !G.H) return;
+  const estreito = G.W < 520;
+  camada.classList.toggle('estreito', estreito);
+  const ocupados = [], limite = innerWidth <= 375 ? 3 : estreito ? 6 : 8;
+  const obst = reservas().map(b => ({ x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 }));
+  const foco = G.sel && G.nos.get(G.sel);
+  const ox = foco ? foco.x - foco.rx : 0, oy = foco ? foco.y - foco.ry : 0;
+  G.nitidos.forEach(id => {
+    const n = G.nos.get(id); if (!n) return;
+    const [cx, cy] = G.t.apply([n.x, n.y]), sr = raioTela(n) + (n === foco ? 12 : 8);
+    if (cx + sr >= 0 && cx - sr <= G.W && cy + sr >= 0 && cy - sr <= G.H) obst.push({ x0: cx - sr, x1: cx + sr, y0: cy - sr, y1: cy + sr });
+  });
+  if (foco) {
+    const [fx, fy] = G.t.apply([foco.x, foco.y]), fr = raioTela(foco), lw = Math.min(G.W - 16, largura(rot(foco.a, true), 'forte'));
+    const dir = Math.cos(foco.ang) >= -.25 ? 1 : -1;
+    obst.push({ x0: fx - lw / 2 - 10, x1: fx + lw / 2 + 10, y0: fy - fr - 26, y1: fy + fr + 28 });
+    if (!estreito) {
+      const lx0 = dir > 0 ? fx + fr + 4 : fx - fr - 8 - lw, lx1 = dir > 0 ? fx + fr + 8 + lw : fx - fr - 4;
+      obst.push({ x0: lx0, x1: lx1, y0: fy - 18, y1: fy + 14 });
+    }
+  }
+  (G.pastas || []).forEach(d => {
+    const [cx, cy] = G.t.apply([d.x + ox, d.y + oy]), sr = d.r * G.t.k + 7;
+    if (cx + sr >= 0 && cx - sr <= G.W && cy + sr >= 0 && cy - sr <= G.H) obst.push({ x0: cx - sr, x1: cx + sr, y0: cy - sr, y1: cy + sr });
+  });
+  const sat = satAtual();
+  if (sat) sat.cs.forEach(d => {
+    const [cx, cy] = G.t.apply([d.x, d.y]), sr = d.r * G.t.k + 7;
+    if (cx + sr >= 0 && cx - sr <= G.W && cy + sr >= 0 && cy - sr <= G.H) obst.push({ x0: cx - sr, x1: cx + sr, y0: cy - sr, y1: cy + sr });
+  });
+  const cruza = (a, b, gap = 0) => a.x0 < b.x1 + gap && a.x1 > b.x0 - gap && a.y0 < b.y1 + gap && a.y1 > b.y0 - gap;
+  const livre = (px, py, hw, hh) => {
+    if (px - hw < 6 || px + hw > G.W - 6 || py - hh < 6 || py + hh > G.H - 6) return false;
+    const bx = { x0: px - hw, x1: px + hw, y0: py - hh, y1: py + hh };
+    return !obst.some(o => cruza(bx, o, 2)) && !ocupados.some(o => cruza(bx, o, 8));
+  };
   for (const v of G.vizinhos || []) {
-    const [x,y] = G.t.apply([v.n.x,v.n.y]);
+    const [x, y] = G.t.apply([v.n.x, v.n.y]);
     if (x >= 0 && x <= G.W && y >= 0 && y <= G.H) continue;
     if (camada.children.length >= limite) break;
-    const dx=x-G.W/2, dy=y-G.H/2;
-    const t=Math.min((G.W/2-78)/Math.max(Math.abs(dx),1), (G.H/2-26)/Math.max(Math.abs(dy),1));
-    const px=G.W/2+dx*t, py=G.H/2+dy*t;
-    if (reservas().some(b => px+70>b.x0 && px-70<b.x1 && py+25>b.y0 && py-25<b.y1)) continue;
-    if (ocupados.some(p=>Math.abs(p[0]-px)<150 && Math.abs(p[1]-py)<46)) continue;
-    ocupados.push([px,py]);
-    const el=document.createElement('a'); el.className='etiqueta-vizinho'; el.href='#'+hashDe(v.id); el.dataset.id=v.id;
-    el.setAttribute('aria-label', tituloDe(A[v.id])); el.textContent=encurtar(tituloDe(A[v.id]),45); el.title=tituloDe(A[v.id]); el.style.left=px+'px'; el.style.top=py+'px';
-    el.onpointerenter=()=>acender(v.id); el.onfocus=()=>acender(v.id); camada.append(el);
+    const completo = tituloDe(A[v.id]), cor = corDe(A[v.id]);
+    const el = document.createElement('a');
+    el.className = 'etiqueta-vizinho';
+    el.href = '#' + hashDe(v.id);
+    el.dataset.id = v.id;
+    el.setAttribute('aria-label', completo);
+    el.title = completo;
+    el.style.visibility = 'hidden';
+    el.style.left = '-9999px';
+    el.style.top = '-9999px';
+    el.innerHTML = `<span class="etiqueta-dot" style="background:${cor[1]};border-color:${cor[0]}" aria-hidden="true"></span>` +
+      `<span class="etiqueta-curto">${esc(encurtar(completo, estreito ? 42 : 24))}</span>` +
+      `<span class="etiqueta-completo" role="tooltip">${esc(completo)}</span>`;
+    camada.append(el);
+    const hw = Math.ceil(el.offsetWidth / 2), hh = Math.ceil(el.offsetHeight / 2);
+    const mX = hw + 8, mY = hh + 8;
+    const dx = x - G.W / 2, dy = y - G.H / 2;
+    const t = Math.min((G.W / 2 - mX) / Math.max(Math.abs(dx), 1), (G.H / 2 - mY) / Math.max(Math.abs(dy), 1));
+    const ix = Math.max(mX, Math.min(G.W - mX, G.W / 2 + dx * t));
+    const iy = Math.max(mY, Math.min(G.H - mY, G.H / 2 + dy * t));
+    const cands = [];
+    if (estreito) {
+      const yTopo = [], yBase = [];
+      for (let ry = mY; ry <= G.H * 0.45 - hh; ry += Math.max(50, hh * 2 + 8)) yTopo.push(ry);
+      for (let ry = G.H - mY; ry >= G.H * 0.55 + hh; ry -= Math.max(50, hh * 2 + 8)) yBase.push(ry);
+      const ys = dy <= 0 ? yTopo.concat(yBase) : yBase.concat(yTopo);
+      const alvoX = Math.max(mX, Math.min(G.W - mX, G.W / 2 + (dx / Math.max(Math.abs(dx), Math.abs(dy), 1)) * (G.W / 2 - mX)));
+      const xs = [];
+      for (let rx = mX; rx <= G.W - mX; rx += 20) xs.push(rx);
+      if (!xs.includes(G.W - mX)) xs.push(G.W - mX);
+      xs.sort((a, b) => Math.abs(a - alvoX) - Math.abs(b - alvoX));
+      ys.forEach(ry => xs.forEach(rx => cands.push([rx, ry])));
+    } else {
+      cands.push([ix, iy]);
+      const desl = [28, -28, 56, -56, 88, -88, 124, -124, 164, -164];
+      if (Math.abs(ix - mX) < 4 || Math.abs(ix - (G.W - mX)) < 4) desl.forEach(d => cands.push([ix, Math.max(mY, Math.min(G.H - mY, iy + d))]));
+      else desl.forEach(d => cands.push([Math.max(mX, Math.min(G.W - mX, ix + d)), iy]));
+      [[mX, mY], [G.W - mX, mY], [mX, G.H - mY], [G.W - mX, G.H - mY]].forEach(p => cands.push(p));
+    }
+    const escolhido = cands.find(([px, py]) => livre(px, py, hw, hh));
+    if (!escolhido) { el.remove(); continue; }
+    const [px, py] = escolhido;
+    const bx = { x0: px - hw, x1: px + hw, y0: py - hh, y1: py + hh };
+    ocupados.push(bx);
+    G.etiquetasCaixas.push(bx);
+    if (px < G.W * 0.36) el.dataset.bordaX = 'esq';
+    else if (px > G.W * 0.64) el.dataset.bordaX = 'dir';
+    el.dataset.bordaY = py < G.H * 0.48 ? 'cima' : 'baixo';
+    el.style.left = px + 'px';
+    el.style.top = py + 'px';
+    el.style.visibility = '';
+    el.onpointerenter = () => acender(v.id);
+    el.onfocus = () => acender(v.id);
   }
 }
 // ---------- gravar, com retorno e desfazer (R9) ----------
@@ -1669,6 +2141,7 @@ document.addEventListener('submit', ev => {
 // ---------- ponte Passo D1: busca leve, cartões v2, dúvidas e feedback local ----------
 const PONTE_STORAGE_KEY = 'epura_ponte_feedback_local_v1';
 const PROIBIDO_PONTE = /\b(ISAD|modalidade_leitura|metadados_apenas|legado_nao_declarado|sugestao_ia|file_id|dossie|dossiê|FTS5|SQLite|MCP|JSON|TSV|404)\b/gi;
+const PROIBIDO_SUGESTAO_PONTE = /\b(ocr|ocr_feito|ocr_parcial|ocr_insuficiente|insuficiente)\b/i;
 
 const PONTE = {
   ativo: false,
@@ -1681,10 +2154,14 @@ const PONTE = {
   duvidas: [],
   schema: null,
   abaVitrine: 'principal',
+  filtroDuvidas: 'todas',
+  conexoesExpandidas: new Set(),
+  retornosSugestao: {},
   itemAtivo: null,
   ultimoTermoSemResultado: '',
   timerBusca: null,
   uxAviso: '',
+  uxEscolha: '',
   local: { Feedback_Acervo: [], Feedback_UX: [] }
 };
 
@@ -1803,26 +2280,33 @@ function iniciarPonte() {
   PONTE.emAbertoRevisar = listaCartoes.filter(c => c.camada_exibicao === 'em_aberto_revisar');
 
   const mapaCon = {};
-  const addCon = (origem, destino, camada, tipo, frase, qtd) => {
+  const addCon = (origem, destino, camada, tipo, frase, qtd, evidenciaTipo) => {
     if (!origem || !destino) return;
     if (!mapaCon[origem]) mapaCon[origem] = [];
     if (mapaCon[origem].some(x => x.destino === destino && x.camada === camada)) return;
-    mapaCon[origem].push({ destino, camada: camada || 'transversal', tipo: tipo || '', frase: sanitizarTextoGrupo(frase || ''), qtd: Number(qtd) || 0 });
+    mapaCon[origem].push({
+      destino,
+      camada: camada || 'transversal',
+      tipo: tipo || '',
+      evidenciaTipo: evidenciaTipo || '',
+      frase: sanitizarTextoGrupo(frase || ''),
+      qtd: Number(qtd) || 0
+    });
   };
   (dp.conexoes || []).forEach(c => {
-    addCon(c.assunto_a, c.assunto_b, c.camada_conexao, c.tipo_relacao, c.frase_grupo, c.evidencia_qtd);
-    addCon(c.assunto_b, c.assunto_a, c.camada_conexao, c.tipo_relacao, c.frase_grupo, c.evidencia_qtd);
+    addCon(c.assunto_a, c.assunto_b, c.camada_conexao, c.tipo_relacao, c.frase_grupo, c.evidencia_qtd, c.evidencia_tipo);
+    addCon(c.assunto_b, c.assunto_a, c.camada_conexao, c.tipo_relacao, c.frase_grupo, c.evidencia_qtd, c.evidencia_tipo);
   });
   listaCartoes.forEach(c => {
     (c.conecta_com || []).forEach(x => {
-      addCon(c.assunto_id, x.destino_assunto_id, x.camada_conexao, x.tipo_relacao, x.frase_grupo, x.evidencia && x.evidencia.qtd);
+      addCon(c.assunto_id, x.destino_assunto_id, x.camada_conexao, x.tipo_relacao, x.frase_grupo, x.evidencia && x.evidencia.qtd, x.evidencia && x.evidencia.tipo);
     });
   });
   if (PONTE.cartoes['proj-enepea-2022'] && PONTE.cartoes['evento-enepea']) {
     addCon('proj-enepea-2022', 'evento-enepea', 'transversal', 'mesmo evento em edições distintas',
-      'Participações do grupo nas edições 2024 e 2026 do ENEPEA ficam em cartão próprio ligado a esta edição sediada em Cuiabá.', 1);
+      'Participações do grupo nas edições 2024 e 2026 do ENEPEA ficam em cartão próprio ligado a esta edição sediada em Cuiabá.', 1, 'edicao_distinta');
     addCon('evento-enepea', 'proj-enepea-2022', 'transversal', 'mesmo evento em edições distintas',
-      'A edição XVI ENEPEA sediada pelo ÉPURA em Cuiabá (2022) fica em cartão próprio ligado a este evento.', 1);
+      'A edição XVI ENEPEA sediada pelo ÉPURA em Cuiabá (2022) fica em cartão próprio ligado a este evento.', 1, 'edicao_distinta');
   }
   const pesoCamada = x => (x === 'forte' ? 0 : 1);
   Object.keys(mapaCon).forEach(k => {
@@ -1836,6 +2320,7 @@ function iniciarPonte() {
     PONTE.sugestoesLimpas = (dp.indice_busca.sugestoes || []).filter(s => {
       if (!s || !s.termo || !s.exibicao) return false;
       if (temTermoProibido(s.termo) || temTermoProibido(s.exibicao)) return false;
+      if (PROIBIDO_SUGESTAO_PONTE.test(s.termo) || PROIBIDO_SUGESTAO_PONTE.test(s.exibicao)) return false;
       const ex = sanitizarTextoGrupo(s.exibicao);
       if (!ex || vistos.has(norm(ex))) return false;
       vistos.add(norm(ex));
@@ -1926,6 +2411,7 @@ function executarBuscaPonte(q) {
     elRes.innerHTML = `<div class="ponte-vazio" data-busca-sem-resultado="1">
       <p>Nenhum assunto ou material encontrado para <strong>${esc(bruto)}</strong>.</p>
       <p class="sec">Tente outro nome, projeto ou ano. Esta busca foi anotada localmente para melhorar o catálogo.</p>
+      <button class="bt" type="button" data-limpar-busca="1">Limpar busca</button>
     </div>`;
     if (PONTE.ultimoTermoSemResultado !== bruto) {
       PONTE.ultimoTermoSemResultado = bruto;
@@ -1990,23 +2476,43 @@ function renderResumoItemSelecionado(assuntoId) {
 }
 
 // ---------- cartões v2, orient-tfg como cabeçalho e separação em_aberto_revisar ----------
+function indicadorConexaoReal(con) {
+  const qtd = Number(con.qtd) || 0;
+  if (con.evidenciaTipo === 'pasta_compartilhada') {
+    return qtd > 1 ? plural(qtd, 'pasta compartilhada', 'pastas compartilhadas') : 'Pasta compartilhada no Drive';
+  }
+  if (con.tipo === 'mesmo evento em edições distintas') return 'Mesmo evento · edições distintas';
+  if (con.tipo === 'usa base de apoio') return qtd > 0 ? 'Base de apoio · ' + plural(qtd, 'arquivo', 'arquivos') : 'Usa base de apoio';
+  if (con.tipo === 'apresentado em evento') return qtd > 0 ? 'Apresentado em evento · ' + plural(qtd, 'arquivo', 'arquivos') : 'Apresentado em evento';
+  if (con.tipo === 'apoio administrativo') return qtd > 0 ? 'Apoio administrativo · ' + plural(qtd, 'arquivo', 'arquivos') : 'Apoio administrativo';
+  if (con.tipo === 'parte do mesmo programa') return qtd > 0 ? 'Mesmo programa · ' + plural(qtd, 'arquivo', 'arquivos') : 'Parte do mesmo programa';
+  if (qtd > 0) return plural(qtd, 'documento em comum', 'documentos em comum');
+  return con.tipo ? con.tipo.charAt(0).toUpperCase() + con.tipo.slice(1) : 'Ligação no acervo';
+}
+
 function renderConexoesAssunto(id) {
   const listaCon = PONTE.conexoesPorAssunto[id] || [];
   if (!listaCon.length) return '';
+  const lim = 4;
+  const expandido = PONTE.conexoesExpandidas.has(id) || listaCon.length <= lim;
+  const vis = expandido ? listaCon : listaCon.slice(0, lim);
   return `<div class="ponte-conexoes" data-conexoes-assunto="${esc(id)}">
     <h3 class="sub">Conexões evidenciadas (${num(listaCon.length)})</h3>
     <ul class="ponte-conexoes-lista">` +
-    listaCon.map(con => {
+    vis.map(con => {
       const destCart = PONTE.cartoes[con.destino];
       const nomeDest = destCart ? destCart.titulo_grupo : (A[con.destino] ? tituloDe(A[con.destino]) : con.destino);
-      const clsBadge = con.camada === 'forte' ? 'ponte-badge-forte' : 'ponte-badge-transversal';
-      const txtBadge = con.camada === 'forte' ? 'Conexão forte' : 'Conexão transversal';
+      const corDest = A[con.destino] ? corDe(A[con.destino]) : COR_CENTRO;
+      const clsBadge = con.camada === 'forte' ? 'ponte-badge-evidencia' : 'ponte-badge-apoio';
+      const txtIndicador = indicadorConexaoReal(con);
       return `<li class="ponte-conexao" data-camada-conexao="${esc(con.camada)}" data-destino="${esc(con.destino)}">
-        <span class="ponte-badge ${clsBadge}">${txtBadge}</span>
+        <div class="ponte-conexao-topo">
+          <span class="ponte-badge ${clsBadge}">${esc(txtIndicador)}</span>
+        </div>
         <p class="ponte-conexao-frase">${esc(con.frase)}</p>
-        <a class="bt ponte-conexao-ir" href="#${hashDe(con.destino)}" data-ponte-ir="${esc(con.destino)}">Abrir ${esc(nomeDest)}</a>
+        <a class="bt ponte-conexao-ir" href="#${hashDe(con.destino)}" data-ponte-ir="${esc(con.destino)}"><i class="amostra-cor" style="background:${corDest[1]};border-color:${corDest[0]}" aria-hidden="true"></i><span>Abrir ${esc(nomeDest)}</span></a>
       </li>`;
-    }).join('') + '</ul></div>';
+    }).join('') + `</ul>${!expandido ? `<button class="bt texto" type="button" data-expandir-conexoes="${esc(id)}">Ver todas as ${num(listaCon.length)} conexões</button>` : ''}</div>`;
 }
 
 function renderCartaoV2(id) {
@@ -2075,6 +2581,10 @@ function renderDialogDuvidas() {
   PONTE.local.Feedback_Acervo.filter(r => r.alvo_tipo === 'pergunta').forEach(r => {
     (respPorId[r.alvo_id] = respPorId[r.alvo_id] || []).push(r);
   });
+  const qtdAgora = PONTE.duvidas.filter(d => d.prioridade === 'agora').length;
+  const qtdDepois = PONTE.duvidas.length - qtdAgora;
+  const filtro = PONTE.filtroDuvidas || 'todas';
+  const visiveis = filtro === 'todas' ? PONTE.duvidas : PONTE.duvidas.filter(d => d.prioridade === filtro);
   dlg.innerHTML = `<div class="duvidas-topo">
       <div>
         <h2>Dúvidas do grupo (${num(PONTE.duvidas.length)})</h2>
@@ -2082,8 +2592,13 @@ function renderDialogDuvidas() {
       </div>
       <button class="bt" type="button" data-fechar-duvidas="1">Fechar</button>
     </div>
+    <div class="ponte-abas duvidas-filtros" role="tablist" aria-label="Filtrar dúvidas">
+      <button class="bt${filtro === 'todas' ? ' ativo' : ''}" type="button" role="tab" aria-selected="${filtro === 'todas'}" data-filtro-duvidas="todas">Todas (${num(PONTE.duvidas.length)})</button>
+      <button class="bt${filtro === 'agora' ? ' ativo' : ''}" type="button" role="tab" aria-selected="${filtro === 'agora'}" data-filtro-duvidas="agora">Responder agora (${num(qtdAgora)})</button>
+      <button class="bt${filtro === 'depois' ? ' ativo' : ''}" type="button" role="tab" aria-selected="${filtro === 'depois'}" data-filtro-duvidas="depois">Confirmar depois (${num(qtdDepois)})</button>
+    </div>
     <div class="duvidas-lista">` +
-    PONTE.duvidas.map(d => {
+    visiveis.map(d => {
       const salvas = respPorId[d.pergunta_id] || [];
       const prioTxt = d.prioridade === 'agora' ? 'Responder agora' : 'Confirmar depois';
       const prioCls = d.prioridade === 'agora' ? 'duvida-prio-agora' : 'duvida-prio-depois';
@@ -2148,8 +2663,8 @@ function renderRodapeUX(tela) {
   return `<footer class="ponte-ux-rodape" data-ux-tela="${esc(tela || 'inicio')}">
     <p class="ponte-ux-pergunta"><strong>Achou o que procurava?</strong></p>
     <div class="linha-bts">
-      <button class="bt" type="button" data-ux-achou="sim" data-ux-tela="${esc(tela || 'inicio')}">Sim</button>
-      <button class="bt" type="button" data-ux-achou="nao" data-ux-tela="${esc(tela || 'inicio')}">Não</button>
+      <button class="bt${PONTE.uxEscolha === 'sim' ? ' alterna' : ''}" type="button" aria-pressed="${PONTE.uxEscolha === 'sim'}" data-ux-achou="sim" data-ux-tela="${esc(tela || 'inicio')}">Sim</button>
+      <button class="bt${PONTE.uxEscolha === 'nao' ? ' alterna' : ''}" type="button" aria-pressed="${PONTE.uxEscolha === 'nao'}" data-ux-achou="nao" data-ux-tela="${esc(tela || 'inicio')}">Não</button>
     </div>
     <div class="campo ponte-ux-campo">
       <label for="ponte-ux-comentario">Comentário opcional</label>
@@ -2170,6 +2685,22 @@ function tratarCliquePonte(t) {
     const inp = document.getElementById('busca');
     if (inp) { inp.value = ds.sugestao; inp.focus(); }
     executarBuscaPonte(ds.sugestao);
+    return true;
+  }
+  if (ds.limparBusca) {
+    const inp = document.getElementById('busca');
+    if (inp) { inp.value = ''; inp.focus(); }
+    executarBuscaPonte('');
+    return true;
+  }
+  if (ds.expandirConexoes) {
+    PONTE.conexoesExpandidas.add(ds.expandirConexoes);
+    render(false);
+    return true;
+  }
+  if (ds.filtroDuvidas) {
+    PONTE.filtroDuvidas = ds.filtroDuvidas;
+    renderDialogDuvidas();
     return true;
   }
   if (ds.ponteItem) {
@@ -2221,6 +2752,7 @@ function tratarCliquePonte(t) {
       termo_busca_sem_resultado: '',
       comentario_opcional: comEl ? comEl.value : ''
     });
+    PONTE.uxEscolha = ds.uxAchou;
     PONTE.uxAviso = 'Obrigado pelo retorno. Registro salvo neste navegador.';
     render(false);
     barra('Retorno salvo localmente.');
@@ -2233,29 +2765,136 @@ function tratarCliquePonte(t) {
   return false;
 }
 
-// B8-ACESSO-01: sugestões acrescentam registros; notas oficiais ficam intactas.
-function caixaSugestaoNota(tipo, id) {
-  const registros = PONTE.local.Feedback_Acervo.filter(r => r.alvo_tipo === tipo && r.alvo_id === id && r.quem === quem);
-  return `<section class="sugestoes-nota"><form class="sugestao-nota" data-tipo="${esc(tipo)}" data-id="${esc(id)}"><label>Sugerir nota ou acréscimo<textarea rows="3" maxlength="2000" required></textarea></label><button class="bt" type="submit">Enviar sugestão</button></form><ul>${registros.map(r => `<li>${esc(r.texto_livre)}</li>`).join('')}</ul></section>`;
+// B8-ACESSO-01 + B8-FEEDBACK-UX-01: sugestões acrescentam registros; notas oficiais ficam intactas.
+function tituloAlvoSugestao(tipo, id) {
+  if (tipo === 'pasta') return (P[id] && P[id].nome) || id;
+  if (tipo === 'ano_tfg') {
+    const m = /^tfg-(\d{4})$/.exec(String(id || ''));
+    return m ? 'TFGs de ' + m[1] : String(id || '');
+  }
+  if (EIXOS[id]) return EIXOS[id][1];
+  if (PONTE.cartoes && PONTE.cartoes[id] && PONTE.cartoes[id].titulo_grupo) return PONTE.cartoes[id].titulo_grupo;
+  const a = typeof assuntoDe === 'function' ? assuntoDe(id) : A[id];
+  return a ? tituloDe(a) : String(id || '');
 }
+
+function formatarHoraCurta(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function formatarDataHoraCurta(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + formatarHoraCurta(iso);
+}
+
+function sugestoesDoAlvo(tipo, id) {
+  const serv = (typeof SUGESTOES_SERVIDOR !== 'undefined' && Array.isArray(SUGESTOES_SERVIDOR)) ? SUGESTOES_SERVIDOR : [];
+  const loc = (PONTE.local && Array.isArray(PONTE.local.Feedback_Acervo)) ? PONTE.local.Feedback_Acervo : [];
+  const combinados = serv.concat(loc).filter(r => r && r.alvo_tipo === tipo && r.alvo_id === id && r.status_triagem !== 'descartado' && r.texto_livre);
+  const vistos = new Set();
+  const unicos = [];
+  combinados.forEach(r => {
+    const chaveDedup = String(r.timestamp || '') + '|' + String(r.texto_livre || '').trim();
+    if (vistos.has(chaveDedup)) return;
+    vistos.add(chaveDedup);
+    unicos.push(r);
+  });
+  unicos.sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+  return unicos;
+}
+
+function renderItemSugestao(r) {
+  const st = r.status_triagem === 'aplicado' ? 'aplicado' : 'pendente';
+  const stCls = st === 'aplicado' ? 'sugestao-st-ok' : 'sugestao-st-pend';
+  const dt = formatarDataHoraCurta(r.timestamp);
+  const meta = [r.quem || '', dt].filter(Boolean).join(' · ');
+  return `<li class="sugestao-item"><p class="sugestao-texto">${esc(r.texto_livre)}</p><div class="sugestao-meta"><span class="sec">${esc(meta)}</span><span class="sugestao-selo ${stCls}">${esc(st)}</span></div></li>`;
+}
+
+function listaSugestoesRecebidas(tipo, id) {
+  const registros = sugestoesDoAlvo(tipo, id);
+  if (!registros.length) return '';
+  return `<section class="sugestoes-nota sugestoes-recebidas" aria-label="Sugestões recebidas"><p class="sec"><strong>Sugestões recebidas (${num(registros.length)})</strong></p><ul class="sugestoes-lista">${registros.map(renderItemSugestao).join('')}</ul></section>`;
+}
+
+function caixaSugestaoNota(tipo, id) {
+  const registros = sugestoesDoAlvo(tipo, id);
+  const chaveRet = tipo + ':' + id;
+  const ret = PONTE.retornosSugestao[chaveRet];
+  const retHtml = ret
+    ? `<p class="sugestao-retorno ${ret.erro ? 'erro' : 'ok'}" role="${ret.erro ? 'alert' : 'status'}">${esc(ret.msg)}</p>`
+    : '<p class="sugestao-retorno" hidden></p>';
+  return `<section class="sugestoes-nota"><form class="sugestao-nota" data-tipo="${esc(tipo)}" data-id="${esc(id)}"><label>Sugerir nota ou acréscimo<textarea rows="3" maxlength="2000" required></textarea></label><div class="sugestao-acoes"><button class="bt" type="submit">Enviar sugestão</button></div>${retHtml}</form>${registros.length ? `<ul class="sugestoes-lista">${registros.map(renderItemSugestao).join('')}</ul>` : '<ul class="sugestoes-lista"></ul>'}</section>`;
+}
+
 document.addEventListener('submit', async ev => {
   const form = ev.target.closest('form.sugestao-nota');
   if (!form) return;
   ev.preventDefault();
   if (!quem || EDITOR) return barra('Sem permissão.', true);
-  const texto = form.querySelector('textarea').value.trim();
+  const ta = form.querySelector('textarea');
+  const texto = ta ? ta.value.trim() : '';
   if (!texto || texto.length > 2000) return;
-  const reg = { timestamp: new Date().toISOString(), quem, alvo_tipo: form.dataset.tipo,
-    alvo_id: form.dataset.id, texto_livre: texto, status_triagem: 'pendente' };
-  const botao = form.querySelector('button'); botao.disabled = true;
+  const tipo = form.dataset.tipo, id = form.dataset.id;
+  const chaveRet = tipo + ':' + id;
+  const agora = new Date().toISOString();
+  const alvoTitulo = tituloAlvoSugestao(tipo, id);
+  const reg = {
+    timestamp: agora,
+    quem,
+    alvo_tipo: tipo,
+    alvo_id: id,
+    alvo_titulo: alvoTitulo,
+    texto_livre: texto,
+    status_triagem: 'pendente'
+  };
+  const botao = form.querySelector('button[type="submit"]') || form.querySelector('button');
+  const retEl = form.querySelector('.sugestao-retorno');
+  if (botao) {
+    botao.disabled = true;
+    botao.textContent = 'Enviando…';
+    botao.setAttribute('aria-busy', 'true');
+  }
+  if (retEl) { retEl.hidden = true; retEl.textContent = ''; }
   try {
-    if (!window.DADOS_TESTE) await chamar('POST', Object.assign({ k: chave, acao: 'feedback_acervo' }, reg));
+    let quandoResp = agora;
+    if (!window.DADOS_TESTE) {
+      const resp = await chamar('POST', Object.assign({ k: chave, acao: 'feedback_acervo' }, reg));
+      if (resp && resp.quando) quandoResp = resp.quando;
+    }
+    reg.timestamp = quandoResp;
     PONTE.local.Feedback_Acervo.push(reg);
     salvarLocalPonte();
+    const hhmm = formatarHoraCurta(quandoResp);
+    PONTE.retornosSugestao[chaveRet] = {
+      erro: false,
+      msg: hhmm ? `Sugestão enviada às ${hhmm} (pendente de triagem)` : 'Sugestão enviada (pendente de triagem)'
+    };
+    if (ta) ta.value = '';
+    if (botao) {
+      botao.disabled = false;
+      botao.textContent = 'Enviar sugestão';
+      botao.setAttribute('aria-busy', 'false');
+    }
     render();
     barra('Sugestão registrada (sem alterar o original)');
   } catch (_) {
-    botao.disabled = false;
+    const msgErro = 'Não foi possível enviar agora. Seu texto foi mantido; tente de novo.';
+    PONTE.retornosSugestao[chaveRet] = { erro: true, msg: msgErro };
+    if (botao) {
+      botao.disabled = false;
+      botao.textContent = 'Enviar sugestão';
+      botao.setAttribute('aria-busy', 'false');
+    }
+    if (retEl) {
+      retEl.className = 'sugestao-retorno erro';
+      retEl.setAttribute('role', 'alert');
+      retEl.textContent = msgErro;
+      retEl.hidden = false;
+    }
     barra('Não salvou. Tente de novo.', true);
   }
 });
@@ -2284,18 +2923,51 @@ window.addEventListener('hashchange', () => {
   const foco = lado.querySelector('h2, input');
   if (foco) { if (foco.tagName === 'H2') foco.tabIndex = -1; foco.focus({ preventScroll: true }); }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && rota().tela !== 'inicio') ir(''); });
+document.addEventListener('keydown', ev => {
+  const emCampo = ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
+  const dialogoAberto = !!document.querySelector('dialog[open]');
+  if (ev.key === '/' && !emCampo && !dialogoAberto && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    const b = document.getElementById('busca');
+    if (b) { ev.preventDefault(); b.focus(); b.select(); }
+    return;
+  }
+  if (ev.key === 'Escape' && !dialogoAberto && rota().tela !== 'inicio') ir('');
+});
 const lado = document.getElementById('lado');
-lado.addEventListener('mouseover', ev => { const it = ev.target.closest('.item[data-id]'); acender(it ? it.dataset.id : ''); });
+let ultimoPX = -1, ultimoPY = -1;
+lado.addEventListener('pointermove', ev => {
+  if (ev.pointerType && ev.pointerType !== 'mouse') return;
+  if (ev.clientX === ultimoPX && ev.clientY === ultimoPY) return;
+  ultimoPX = ev.clientX; ultimoPY = ev.clientY;
+  const it = ev.target.closest('.item[data-id]');
+  acender(it ? it.dataset.id : '');
+});
 lado.addEventListener('pointerdown', ev => { const it = ev.target.closest('.item[data-id]'); if (it) acender(it.dataset.id); });
 lado.addEventListener('mouseleave', () => acender(focoNaLista()));
 lado.addEventListener('focusin', ev => { const it = ev.target.closest('.item[data-id]'); acender(it ? it.dataset.id : ''); });
 lado.addEventListener('focusout', ev => { if (!lado.contains(ev.relatedTarget)) acender(''); });
 document.getElementById('ajuda').onclick = () => { legenda(); document.getElementById('legenda').showModal(); };
+['legenda', 'dialog-duvidas'].forEach(id => {
+  const dlg = document.getElementById(id);
+  if (dlg) dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+});
 
 function ligarEventos() {
   const b = document.getElementById('busca');
-  if (b) b.oninput = () => (typeof PONTE !== 'undefined' && PONTE.ativo && PONTE.indice ? agendarBuscaPonte(b.value) : buscar(b.value));
+  if (b) {
+    b.oninput = () => (typeof PONTE !== 'undefined' && PONTE.ativo && PONTE.indice ? agendarBuscaPonte(b.value) : buscar(b.value));
+    b.onkeydown = ev => {
+      if (ev.key === 'ArrowDown') {
+        const alvo = document.querySelector('#sugestoes-busca button, #resultados a, #resultados button');
+        if (alvo) { ev.preventDefault(); alvo.focus(); }
+      } else if (ev.key === 'Escape' && b.value) {
+        ev.preventDefault();
+        b.value = '';
+        if (typeof PONTE !== 'undefined' && PONTE.ativo && PONTE.indice) executarBuscaPonte('');
+        else buscar('');
+      }
+    };
+  }
   const fp = document.getElementById('filtro-pessoa');
   if (fp) fp.oninput = () => { filtroPessoa = fp.value; document.getElementById('lista-pessoas').innerHTML = listaPessoas(); };
   document.querySelectorAll('[data-lente-relacoes]').forEach(el => { el.onchange = () => { const tipo = el.dataset.lenteRelacoes; mudarLente({[tipo]: el.value}); document.querySelector('[data-lente-relacoes="' + tipo + '"]').focus({preventScroll:true}); }; });
